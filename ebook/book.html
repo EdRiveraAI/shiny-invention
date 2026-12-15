@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Home AI Data Center Blueprint</title>
+<style>
+@page { size: Letter; margin: 0.75in 0.8in 0.85in 0.8in; }
+:root {
+  --ink: #191919; --ink2: #555b63; --rule: #dde2e8; --accent: #1d5fb8; --accent2: #00a37f;
+  --soft: #f4f7fb; --warn: #fff6e5; --warnb: #e0a100; --code: #0f1720;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: Inter, "Liberation Sans", sans-serif; color: var(--ink); font-size: 10.4pt; line-height: 1.55; margin: 0; }
+h1, h2, h3, h4 { font-family: "Inter Display", Inter, sans-serif; line-height: 1.2; color: #0d1b2e; }
+h1 { font-size: 26pt; font-weight: 800; margin: 0 0 6pt; letter-spacing: -0.02em; }
+h2 { font-size: 15pt; font-weight: 750; margin: 20pt 0 6pt; padding-top: 4pt; break-after: avoid; }
+h3 { font-size: 11.8pt; font-weight: 700; margin: 14pt 0 4pt; break-after: avoid; }
+h4 { font-size: 10.6pt; margin: 10pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+a { color: var(--accent); text-decoration: none; }
+code { font-family: "JetBrains Mono", monospace; font-size: 8.6pt; background: #eef1f5; padding: 0 3pt; border-radius: 3px; }
+pre { font-family: "JetBrains Mono", monospace; font-size: 8.1pt; line-height: 1.45; background: var(--code); color: #e6edf3;
+      padding: 10pt 12pt; border-radius: 6px; white-space: pre-wrap; word-break: break-word; margin: 4pt 0 10pt; break-inside: avoid; }
+pre .c { color: #8b98a8; }
+pre .h { color: #7ee2b8; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 8.9pt; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 700; color: #0d1b2e; border-bottom: 1.5px solid #0d1b2e; padding: 4pt 5pt; background: #f4f7fb; }
+td { border-bottom: 1px solid var(--rule); padding: 4pt 5pt; vertical-align: top; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.cat { color: var(--ink2); white-space: nowrap; font-size: 8.4pt; }
+.spec { color: var(--ink2); font-size: 8.2pt; }
+tr.total td { font-weight: 800; border-top: 1.5px solid #0d1b2e; border-bottom: none; background: #f4f7fb; }
+.caption { font-size: 8.4pt; color: var(--ink2); margin-top: -4pt; }
+figure { margin: 10pt 0 14pt; break-inside: avoid; }
+figcaption { font-size: 8.6pt; color: var(--ink2); margin-top: 4pt; border-top: 1px solid var(--rule); padding-top: 4pt; }
+figcaption b { color: var(--ink); }
+.callout { border-left: 4px solid var(--accent); background: var(--soft); padding: 8pt 12pt; margin: 8pt 0 12pt; border-radius: 0 6px 6px 0; break-inside: avoid; }
+.callout.warn { border-color: var(--warnb); background: var(--warn); }
+.callout.good { border-color: var(--accent2); background: #e9f8f3; }
+.callout .t { font-weight: 800; display: block; margin-bottom: 2pt; font-size: 9.6pt; letter-spacing: .02em; text-transform: uppercase; }
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.chapter { break-before: page; }
+.kicker { font-size: 9pt; font-weight: 800; letter-spacing: .18em; color: var(--accent); text-transform: uppercase; margin-bottom: 4pt; }
+.lede { font-size: 12pt; color: var(--ink2); line-height: 1.5; margin-bottom: 14pt; border-bottom: 1px solid var(--rule); padding-bottom: 12pt; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; margin: 10pt 0 14pt; break-inside: avoid; }
+.tile { border: 1px solid var(--rule); border-radius: 8px; padding: 10pt; }
+.tile .n { font-size: 20pt; font-weight: 800; font-family: "Inter Display"; color: #0d1b2e; line-height: 1.1; }
+.tile .l { font-size: 8.6pt; color: var(--ink2); }
+.tile .k { font-size: 8pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+.steps { counter-reset: s; list-style: none; padding-left: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 26pt; margin-bottom: 6pt; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 18pt; height: 18pt; border-radius: 50%;
+  background: var(--accent); color: #fff; font-weight: 800; font-size: 8.6pt; text-align: center; line-height: 18pt; }
+.check { list-style: none; padding-left: 0; }
+.check li { padding-left: 18pt; position: relative; }
+.check li::before { content: ""; position: absolute; left: 0; top: 2.5pt; width: 9pt; height: 9pt; border: 1.4px solid #0d1b2e; border-radius: 2px; }
+.callout.plain { border-color: #6a4ce2; background: #f3f0fd; }
+.callout.plain .t::before { content: "💡 "; }
+.lvl { display: inline-block; font-size: 7.4pt; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 1.5pt 7pt; border-radius: 10px; vertical-align: middle; margin-left: 6pt; }
+.lvl.b { background: #e2f6ec; color: #0b7a3e; } .lvl.i { background: #fff1d6; color: #925f00; } .lvl.a { background: #fde4e4; color: #a32626; }
+dl.terms dt { font-weight: 800; margin-top: 6pt; } dl.terms dd { margin: 0 0 2pt 0; color: var(--ink); }
+.pill { display: inline-block; font-size: 7.8pt; font-weight: 700; padding: 1pt 6pt; border-radius: 10px; background: #e8f1fc; color: var(--accent); }
+
+/* cover */
+.cover { height: 9.4in; display: flex; flex-direction: column; justify-content: space-between; padding: 0.2in 0 0;
+  break-after: page; }
+.cover .band { background: linear-gradient(135deg, #0b1f3a 0%, #123a6b 55%, #0f6b62 100%); color: #fff; border-radius: 14px; padding: 46pt 38pt 40pt; position: relative; overflow: hidden; }
+.cover .band svg.bg { position: absolute; right: -30pt; bottom: -30pt; opacity: .22; }
+.cover .eyebrow { font-weight: 800; letter-spacing: .25em; font-size: 9pt; color: #7ee2b8; text-transform: uppercase; }
+.cover h1 { color: #fff; font-size: 40pt; line-height: 1.04; margin: 14pt 0 12pt; letter-spacing: -0.03em; }
+.cover .sub { font-size: 14pt; color: #cfe0f5; max-width: 5in; line-height: 1.4; }
+.cover .meta { display: flex; justify-content: space-between; font-size: 9.5pt; color: var(--ink2); border-top: 2px solid #0d1b2e; padding-top: 10pt; }
+.cover .inside { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 22pt 0; }
+.cover .inside div { border-top: 3px solid var(--accent); padding-top: 6pt; font-size: 9pt; color: var(--ink2); }
+.cover .inside b { display: block; color: #0d1b2e; font-size: 10.5pt; }
+
+/* toc */
+.toc { list-style: none; padding: 0; margin: 10pt 0; }
+.toc li { display: flex; align-items: baseline; padding: 5pt 0; border-bottom: 1px dotted #c7cdd4; margin: 0; }
+.toc .no { width: 34pt; font-weight: 800; color: var(--accent); }
+.toc .tt { flex: 1; font-weight: 600; }
+.toc .tt small { display: block; font-weight: 400; color: var(--ink2); font-size: 8.4pt; }
+.toc .pg { width: 30pt; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.toc li.app .no { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <div class="band">
+    <svg class="bg" width="360" height="360" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+      <g fill="none" stroke="#7ee2b8" stroke-width="2">
+        <rect x="40" y="40" width="280" height="56" rx="8"/><rect x="40" y="110" width="280" height="56" rx="8"/>
+        <rect x="40" y="180" width="280" height="56" rx="8"/><rect x="40" y="250" width="280" height="56" rx="8"/>
+        <circle cx="290" cy="68" r="7"/><circle cx="290" cy="138" r="7"/><circle cx="290" cy="208" r="7"/><circle cx="290" cy="278" r="7"/>
+        <path d="M70 68h120M70 138h150M70 208h90M70 278h170"/>
+      </g>
+    </svg>
+    <div class="eyebrow">A practical engineering reference · December 2026 edition</div>
+    <h1>The Home AI<br>Data Center<br>Blueprint</h1>
+    <div class="sub">How to design, build, secure and operate a private data center that runs open-source AI for your business, from your home or small office.</div>
+    <div style="margin-top:16pt;display:inline-block;background:rgba(126,226,184,.18);border:1px solid #7ee2b8;color:#dff7ee;border-radius:20px;padding:4pt 12pt;font-size:9.5pt;font-weight:700">Written for beginners · plain-English explanations · step-by-step</div>
+  </div>
+  <div class="inside">
+    <div><b>3 reference builds</b>Starter {{T_STARTER}} · Professional {{T_PRO}} · Business {{T_BIZ}}</div>
+    <div><b>Full parts lists</b>Every component, quantity and estimated price</div>
+    <div><b>Step-by-step</b>Assembly, OS, drivers, containers, models and apps</div>
+    <div><b>Business case</b>Power, cooling, security, TCO and ROI analysis</div>
+  </div>
+  <div class="meta"><span>Hardware · Software · Open-source AI · Operations</span><span>Version 1.0</span></div>
+</section>
+
+<!-- ============================================================ NOTICE -->
+<section>
+  <h2 style="margin-top:0">About this edition</h2>
+  <p>This book is a technical reference for business owners, IT generalists and technically curious founders who want to run large language models (LLMs) and related AI services on hardware they own. It assumes you can follow written instructions at a Linux command line; it does not assume you have built a server before.</p>
+  <h3>How to read the numbers</h3>
+  <p><b>Prices</b> are estimated US street prices as of December 2026, before tax and shipping. GPU and memory prices have been unusually volatile since the 2025 DRAM shortage; treat every price as a planning figure and get current quotes before ordering. <b>Performance figures</b> (tokens per second, users supported) are engineering estimates derived from memory bandwidth and model size, shown with their formulas so you can recompute them for your own hardware. Real results vary with software version, quantization, context length and load. <b>Electricity</b> is calculated at $0.17/kWh unless stated; substitute your utility's rate.</p>
+  <h3>What changes fast and what doesn't</h3>
+  <p>Open-source models improve monthly, and the model names in Chapter 10 will be superseded. The <i>method</i> in this book (size memory first, then bandwidth, then concurrency; segment the network; gateway everything; back up 3-2-1; measure before you upgrade) holds no matter which model is newest.</p>
+  <div class="callout warn"><span class="t">Safety and liability</span>
+    <p>Electrical work beyond plugging into an existing outlet (new circuits, 240 V receptacles, sub-panels) must be performed by a licensed electrician and may require a permit. Lithium and lead-acid UPS batteries store significant energy; follow the manufacturer's installation guidance. Nothing in this book is legal, tax or regulatory advice; consult qualified professionals for your jurisdiction and industry.</p>
+  </div>
+  <h3>Trademarks</h3>
+  <p class="caption" style="margin-top:0">NVIDIA, GeForce, RTX, AMD, Ryzen, Threadripper, EPYC, Radeon, Apple, Intel, Ubuntu, Docker and all other product names are trademarks of their respective owners and are used here only to identify products. This book is independent and not endorsed by any vendor.</p>
+</section>
+
+<!-- ============================================================ TOC -->
+<section class="chapter">
+  <div class="kicker">Contents</div>
+  <h1>Table of contents</h1>
+  <p style="font-size:9pt;color:var(--ink2)">Reading levels used in this book: <span class="lvl b" style="margin-left:0">Beginner</span> start here, no prior experience needed · <span class="lvl i">Intermediate</span> comfortable at a command line · <span class="lvl a">Advanced</span> optional, for when you grow. New to this? Read Chapter 00, then follow the <b>Beginner path</b> on its last page.</p>
+  <ul class="toc">
+    <li><span class="no">00</span><span class="tt">Start here: AI data centers in plain English<small>No jargon. What it is, how it works, and your beginner path</small></span><span class="pg">{{PG_00}}</span></li>
+    <li><span class="no">01</span><span class="tt">Executive summary<small>The whole plan on two pages</small></span><span class="pg">{{PG_01}}</span></li>
+    <li><span class="no">02</span><span class="tt">Why run your own AI?<small>Benefits, trade-offs, and when not to</small></span><span class="pg">{{PG_02}}</span></li>
+    <li><span class="no">03</span><span class="tt">How AI inference works: the sizing physics<small>Memory, bandwidth, quantization, KV cache, concurrency</small></span><span class="pg">{{PG_03}}</span></li>
+    <li><span class="no">04</span><span class="tt">Reference architecture<small>Software stack, request flow, network design</small></span><span class="pg">{{PG_04}}</span></li>
+    <li><span class="no">05</span><span class="tt">Hardware deep dive<small>GPUs, CPUs, memory, storage, power, cooling, network</small></span><span class="pg">{{PG_05}}</span></li>
+    <li><span class="no">06</span><span class="tt">Three reference builds<small>Complete bills of materials and cost breakdowns</small></span><span class="pg">{{PG_06}}</span></li>
+    <li><span class="no">07</span><span class="tt">Site preparation<small>Power, circuits, heat, noise, space and rack layout</small></span><span class="pg">{{PG_07}}</span></li>
+    <li><span class="no">08</span><span class="tt">The physical build<small>Assembly, cabling, BIOS and burn-in</small></span><span class="pg">{{PG_08}}</span></li>
+    <li><span class="no">09</span><span class="tt">Software installation<small>Ubuntu, drivers, Docker, Ollama, vLLM, Open WebUI, LiteLLM</small></span><span class="pg">{{PG_09}}</span></li>
+    <li><span class="no">10</span><span class="tt">Choosing open-source models<small>Families, sizes, licenses and recommendations by tier</small></span><span class="pg">{{PG_10}}</span></li>
+    <li><span class="no">11</span><span class="tt">Putting AI to work in your business<small>RAG over your documents, automation, APIs, use cases</small></span><span class="pg">{{PG_11}}</span></li>
+    <li><span class="no">12</span><span class="tt">Security, privacy and remote access<small>Zero-trust for a small site</small></span><span class="pg">{{PG_12}}</span></li>
+    <li><span class="no">13</span><span class="tt">Monitoring, backup and operations<small>Dashboards, alerts, 3-2-1 backups, maintenance calendar</small></span><span class="pg">{{PG_13}}</span></li>
+    <li><span class="no">14</span><span class="tt">Costs, TCO and ROI<small>36-month comparison against cloud alternatives</small></span><span class="pg">{{PG_14}}</span></li>
+    <li><span class="no">15</span><span class="tt">Legal, compliance and risk<small>Licenses, data protection, insurance, ISP terms</small></span><span class="pg">{{PG_15}}</span></li>
+    <li><span class="no">16</span><span class="tt">Project plan and scaling roadmap<small>Eight weeks from idea to production, and what comes next</small></span><span class="pg">{{PG_16}}</span></li>
+    <li class="app"><span class="no">A</span><span class="tt">Checklists<small>Pre-purchase, build day, go-live</small></span><span class="pg">{{PG_A}}</span></li>
+    <li class="app"><span class="no">B</span><span class="tt">Command cheat sheet</span><span class="pg">{{PG_B}}</span></li>
+    <li class="app"><span class="no">C</span><span class="tt">Troubleshooting guide</span><span class="pg">{{PG_C}}</span></li>
+    <li class="app"><span class="no">D</span><span class="tt">Glossary</span><span class="pg">{{PG_D}}</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ 00 -->
+<section class="chapter" id="ch00">
+  <div class="kicker">Chapter 00 <span class="lvl b">Beginner</span></div>
+  <h1>Start here: AI data centers in plain English</h1>
+  <p class="lede">If words like "GPU", "VRAM" or "Docker" are new to you, this chapter is for you. By the end you will understand what you are building, why each piece exists, and exactly which steps to take first, without needing to read the whole book.</p>
+
+  <h2>What is "running your own AI"?</h2>
+  <p>When you use ChatGPT or a similar service, your question travels over the internet to a very large computer owned by another company. That computer runs an AI <b>model</b>, a giant file of numbers that has learned patterns of language, and sends the answer back.</p>
+  <p>"Running your own AI" means downloading a free, <b>open-source</b> (more precisely, <i>open-weight</i>) model and running it on a computer <i>you</i> own, in your home or office. Your questions and documents never leave the building. Think of it like the difference between renting a car every day and owning one: owning costs more up front, but you control it, you can use it as much as you like, and nobody else sees where you drive.</p>
+
+  <h2>What is a "home data center"?</h2>
+  <p>A data center is simply a place where business computers live, protected from power cuts, heat and intruders. A <b>home data center</b> is a small, careful version of that: a few machines on a shelf or in a small cabinet, plus the equipment that keeps them safe. It is not a warehouse of blinking lights. The Starter build in this book is a single computer the size of a normal desktop tower.</p>
+
+  <h2>The pieces, explained with everyday comparisons</h2>
+  <dl class="terms">
+    <dt>The AI server (the "brain")</dt>
+    <dd>A powerful desktop-style computer with a special graphics card. This is where the AI actually thinks.</dd>
+    <dt>GPU, the graphics card (the "engine")</dt>
+    <dd>Originally built for video games, graphics cards are extremely good at the kind of math AI uses. The GPU is the single most important (and most expensive) part you will buy.</dd>
+    <dt>VRAM, the graphics card's memory (the "desk")</dt>
+    <dd>The AI model has to be laid out on the graphics card's own memory to work quickly, like papers spread on a desk. A bigger desk (more VRAM, measured in GB) fits a bigger, smarter model. <b>This is the number to look at first</b> when buying a graphics card.</dd>
+    <dt>Memory bandwidth (the "reading speed")</dt>
+    <dd>How fast the card can read what is on its desk. Faster reading means the AI types its answers faster.</dd>
+    <dt>Storage / NAS (the "filing cabinet")</dt>
+    <dd>Hard drives that hold your company documents and backup copies. A NAS (network-attached storage) is a computer whose only job is to be a safe filing cabinet.</dd>
+    <dt>UPS, uninterruptible power supply (the "backup battery")</dt>
+    <dd>A box with a battery that keeps everything running during a short power cut and safely shuts the computers down during a long one, so nothing gets corrupted.</dd>
+    <dt>Firewall and switch (the "front door and hallways")</dt>
+    <dd>The firewall decides who may come in from the internet. The switch connects your computers together, and can be set up with separate "hallways" (called VLANs) so that, for example, guests on your Wi-Fi can never wander into the AI server.</dd>
+    <dt>Model (the "knowledge")</dt>
+    <dd>The AI itself: a file you download, from a few GB to over 100 GB. Names like "gpt-oss-20b" or "Qwen3-32B" include its size: <b>20b</b> means 20 billion parameters (learned numbers). Bigger is usually smarter but needs more VRAM.</dd>
+    <dt>Ollama (the "player")</dt>
+    <dd>Free software that downloads models and runs them, the way a music app plays songs. One command and a model is running.</dd>
+    <dt>Open WebUI (the "chat window")</dt>
+    <dd>A free website you host yourself that looks and works much like ChatGPT. Your team opens it in a browser and chats with your private AI.</dd>
+    <dt>Docker (the "shipping containers")</dt>
+    <dd>A way of packaging software so each program arrives in its own sealed box with everything it needs. You install programs by naming the box, and they don't interfere with each other.</dd>
+    <dt>Linux / Ubuntu (the "operating system")</dt>
+    <dd>Like Windows or macOS, but free and the standard for servers. You will mostly type short commands into it, copied from this book.</dd>
+  </dl>
+
+  <h2>How a question gets answered</h2>
+  <ol class="steps">
+    <li>An employee opens <b>Open WebUI</b> in their web browser and types a question, perhaps attaching a PDF.</li>
+    <li>Open WebUI passes the question to <b>Ollama</b> on the AI server.</li>
+    <li>Ollama feeds it to the <b>model</b> sitting in the graphics card's memory.</li>
+    <li>The <b>GPU</b> works out the answer word by word (a few dozen words per second), and the words stream back to the browser.</li>
+    <li>Nothing ever leaves your building.</li>
+  </ol>
+
+  <h2>Do I need to be a programmer?</h2>
+  <p>No. You need to be comfortable following written instructions carefully, copying and pasting commands, and searching for an error message when something goes wrong. If you have ever built or upgraded a PC, set up a home router, or installed software from instructions, you have the right skills. The book marks each section with a level:</p>
+  <table>
+    <thead><tr><th>Label</th><th>Means</th><th>Should a beginner read it?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="lvl b" style="margin:0">Beginner</span></td><td>No prior experience needed</td><td>Yes, all of it</td></tr>
+      <tr><td><span class="lvl i" style="margin:0">Intermediate</span></td><td>You can use a command line and edit a text file</td><td>Yes, when you reach that step; go slowly</td></tr>
+      <tr><td><span class="lvl a" style="margin:0">Advanced</span></td><td>Scaling to many users, custom code, tuning</td><td>Skip on first read; come back later</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Common beginner mistakes (and how to avoid them)</h2>
+  <ul>
+    <li><b>Buying the most expensive hardware first.</b> Try models on a computer you already own (Step 1 below) and start with the Starter build. Upgrade once you know what you actually need.</li>
+    <li><b>Choosing a graphics card by its speed instead of its memory.</b> VRAM decides which models you can run at all. For AI, a 24 GB card beats a faster 16 GB card.</li>
+    <li><b>Skipping the UPS and backups.</b> A power cut can corrupt your data. A $250 battery box prevents it.</li>
+    <li><b>Opening the server to the internet</b> with "port forwarding" to reach it from home. Use Tailscale instead (Chapter 12): it is free for small teams and far safer.</li>
+    <li><b>Installing everything at once.</b> Get one model and one chat window working first. Add features one at a time.</li>
+    <li><b>Expecting ChatGPT-level results on day one.</b> Open models are excellent at everyday business tasks (drafting, summarizing, answering from your documents) but you will get the best results by testing a few models on your own real tasks.</li>
+  </ul>
+
+  <div class="callout good"><span class="t">Your beginner path: five steps</span>
+    <ol>
+      <li><b>Try before you buy (1 evening, $0).</b> On any computer you already own, ideally one with a graphics card or an Apple M-series Mac with 16 GB+ of memory, install the free <b>Ollama</b> app (ollama.com) or <b>LM Studio</b> and chat with a small model such as <code>gpt-oss:20b</code> or <code>qwen3:8b</code>. You will learn more in an hour than from a week of reading.</li>
+      <li><b>Write down what you want it to do.</b> List your top five tasks with real examples (Chapter 2). This tells you how big a model you need (Chapter 3, just the first two pages).</li>
+      <li><b>Build the Starter system</b> (Chapter 6, about {{T_STARTER}}) and put it on a UPS. Follow Chapters 7 and 8.</li>
+      <li><b>Follow the 30-minute Quick Start</b> in Chapter 9: Ubuntu, Ollama and Open WebUI only. Skip the "Intermediate" parts for now.</li>
+      <li><b>Lock it down and back it up</b> with the beginner essentials in Chapters 12 and 13: sign-ups off, strong passwords, Tailscale for remote access, nightly backups. Then invite a few colleagues to pilot it.</li>
+    </ol>
+    <p>That is a complete, useful, private AI system. Everything else in this book (vLLM, LiteLLM, VLANs, racks, monitoring dashboards) is how you grow it once it's earning its keep.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 01 -->
+<section class="chapter" id="ch01">
+  <div class="kicker">Chapter 01 <span class="lvl b">Beginner</span></div>
+  <h1>Executive summary</h1>
+  <p class="lede">You can run capable, private AI for a small business on hardware that fits in a closet, costs about as much as a used car, and draws about as much power as a space heater. This chapter is the whole plan in brief.</p>
+  <div class="callout plain"><span class="t">New to all this?</span><p>Read Chapter 00 first. This summary uses some technical terms that Chapter 00 explains in plain English, and it ends with a simple five-step beginner path.</p></div>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">Starter</div><div class="n">{{T_STARTER}}</div><div class="l">{{DESC_STARTER}}</div></div>
+    <div class="tile"><div class="k">Professional</div><div class="n">{{T_PRO}}</div><div class="l">{{DESC_PROFESSIONAL}}</div></div>
+    <div class="tile"><div class="k">Business</div><div class="n">{{T_BIZ}}</div><div class="l">{{DESC_BUSINESS}}</div></div>
+  </div>
+
+  <h2>What you are building</h2>
+  <p>A <b>home AI data center</b> is a small, deliberately engineered set of equipment: one or more GPU servers that run open-source language models, a storage server that holds your documents and backups, a firewall and managed switch that isolate it from the rest of your network, and an uninterruptible power supply that keeps it all alive through brownouts. On top of that hardware runs a containerized software stack that gives your team a ChatGPT-style web interface, an OpenAI-compatible API for your own applications and automations, and the ability to ask questions over your company's private documents, without any of that data leaving the building.</p>
+
+  <h2>The five decisions that matter most</h2>
+  <ol class="steps">
+    <li><b>Size memory before anything else.</b> A model must fit in GPU memory (VRAM) to run fast. A 4-bit quantized model needs roughly <i>0.6 GB per billion parameters</i> plus headroom for conversation context. This single number decides your GPU purchase (Chapter 3).</li>
+    <li><b>Buy memory bandwidth for speed.</b> Once a model fits, generation speed is governed by how fast the GPU can read its weights. An RTX 5090 generates about {{TPS_5090}} tokens/s on a 32B model; a 128 GB unified-memory mini-PC about {{TPS_SPARK}}. Capacity and speed are different purchases.</li>
+    <li><b>Put a gateway in front of every model.</b> LiteLLM gives each person and application its own API key, budget and audit log, and lets you swap models without touching applications (Chapter 9).</li>
+    <li><b>Segment, don't expose.</b> The AI server lives on its own VLAN. Remote staff reach it through a WireGuard-based VPN (Tailscale). No inbound ports are opened on your router (Chapter 12).</li>
+    <li><b>Treat it like production from day one.</b> UPS with automatic shutdown, ECC memory on anything that stores business data, monitoring with alerts, and 3-2-1 backups that you have actually test-restored (Chapter 13).</li>
+  </ol>
+
+  <h2>Recommended path for most small businesses</h2>
+  <p><b>If you are a beginner:</b> follow the five-step path at the end of Chapter 00: try models on a computer you already own, build the Starter system, and run the 30-Minute Quick Start in Chapter 9. Add the rest of this book one piece at a time.</p>
+  <p>Start with the <b>Professional</b> tier if you have more than ten regular users or plan to automate document-heavy workflows; otherwise start with <b>Starter</b> and treat it as a pilot. Both are designed so that the expensive parts (GPUs, memory) are upgradable without rebuilding. Run <b>gpt-oss-20b</b> or <b>Qwen3-30B-A3B</b> as your everyday fast model, a 32B–70B-class model for harder reasoning, and an embedding model such as <b>bge-m3</b> for document search. Serve them through Ollama while you pilot, and move the busiest model to vLLM when concurrency grows.</p>
+
+  <h2>The honest economics</h2>
+  <p>Over 36 months the Professional build costs about <b>{{HOME36}}</b> all-in (hardware, electricity, a parts reserve and four hours a month of administration). That beats heavy pay-per-token API use (break-even ≈ <b>{{BE_API}} months</b>) and 24/7 rented cloud GPUs (≈ <b>{{BE_GPU}} months</b>). It does <i>not</i> beat buying 25 inexpensive SaaS AI seats on cost alone (≈ {{BE_SAAS}} months). The case for owning your AI is strongest when you need <b>data privacy and control</b>, <b>high-volume automation</b> (thousands of documents, agents running all day), <b>customization</b> (fine-tuned models, private integrations), or <b>predictable fixed cost</b>. Chapter 14 shows the full model so you can plug in your own numbers.</p>
+
+  <div class="callout good"><span class="t">Timeline</span><p>A realistic project runs eight weeks: one week of planning, two weeks of procurement, two weeks of build and software, and three weeks of hardening, pilot and rollout. Chapter 16 has the plan.</p></div>
+</section>
+
+<!-- ============================================================ 02 -->
+<section class="chapter" id="ch02">
+  <div class="kicker">Chapter 02 <span class="lvl b">Beginner</span></div>
+  <h1>Why run your own AI?</h1>
+  <p class="lede">Self-hosting is not automatically cheaper or better than the cloud. It is a different set of trade-offs. Be clear about which ones you are buying.</p>
+
+  <h2>What you gain</h2>
+  <h3>1. Data sovereignty and confidentiality</h3>
+  <p>Prompts, uploaded files, and generated outputs never leave hardware you control. For businesses handling client files, health information, financial records, legal matters, unreleased product plans or trade secrets, this is usually the deciding factor. It also simplifies vendor-risk questionnaires: there is no AI sub-processor to disclose.</p>
+  <h3>2. Unlimited usage at a fixed cost</h3>
+  <p>Once the hardware is paid for, the marginal cost of another million tokens is a few cents of electricity. That changes behavior: you can let an agent re-read every contract in the archive overnight, summarize every support ticket, or transcribe every meeting, without watching a usage meter.</p>
+  <h3>3. Control and stability</h3>
+  <p>A cloud model can be retired, re-tuned or re-priced on the vendor's schedule. A model file on your disk behaves identically next year. You choose when to upgrade, and you can keep the old version running in parallel while you validate the new one.</p>
+  <h3>4. Customization</h3>
+  <p>Open-weight models can be fine-tuned on your own examples (LoRA adapters), constrained to your vocabulary and formats, and wired directly into internal systems (databases, file shares, line-of-business apps) without sending credentials to a third party.</p>
+  <h3>5. Low latency and offline operation</h3>
+  <p>Requests travel across your LAN, not the internet. During an internet outage, staff on site still have AI tools.</p>
+
+  <h2>What you give up</h2>
+  <ul>
+    <li><b>Frontier capability.</b> The best proprietary cloud models are still ahead of open-weight models on the hardest reasoning and coding tasks. Open models available in late 2026 are excellent for drafting, summarizing, extraction, classification, Q&amp;A over documents and routine coding, which is the bulk of business use.</li>
+    <li><b>Zero-maintenance convenience.</b> You become the operator: patching, monitoring, backups, hardware failures.</li>
+    <li><b>Elastic scale.</b> Your capacity is fixed. A sudden 10× spike queues rather than scales.</li>
+    <li><b>Up-front capital.</b> Hardware is paid for on day one; cloud is paid monthly.</li>
+  </ul>
+
+  <h2>Decision matrix</h2>
+  <table>
+    <thead><tr><th>Your situation</th><th>Best fit</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Under 10 users, light chat use, no sensitive data</td><td>SaaS AI seats</td><td>Cheapest and simplest; nothing to run.</td></tr>
+      <tr><td>Sensitive client/regulated data, any size</td><td><b>Self-host</b></td><td>Data never leaves your control; simplest compliance story.</td></tr>
+      <tr><td>High-volume document processing or always-on agents</td><td><b>Self-host</b></td><td>Fixed cost beats per-token pricing within 1–2 years.</td></tr>
+      <tr><td>Need the single most capable model for hard R&amp;D tasks</td><td>Cloud API</td><td>Frontier models are not open-weight.</td></tr>
+      <tr><td>Mixed workload</td><td><b>Hybrid</b></td><td>Route routine and sensitive work locally, rare hard tasks to a cloud API, through the same LiteLLM gateway.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><span class="t">The hybrid pattern</span><p>Most businesses end up hybrid. Because LiteLLM (Chapter 9) speaks the same OpenAI-compatible API to both local and cloud models, you can set a policy such as "anything tagged confidential must use a local model" and enforce it centrally, while still letting a few power users reach a frontier model for non-sensitive work.</p></div>
+
+  <h2>Typical business workloads that run well locally</h2>
+  <div class="two">
+    <ul>
+      <li>Internal knowledge assistant over policies, SOPs, manuals</li>
+      <li>Drafting emails, proposals, job posts, marketing copy</li>
+      <li>Summarizing meetings (local Whisper transcription + LLM)</li>
+      <li>Extracting fields from invoices, forms, contracts into JSON</li>
+    </ul>
+    <ul>
+      <li>Classifying and routing support tickets and inbound leads</li>
+      <li>Code assistance in the IDE (Continue, Cline, Aider)</li>
+      <li>Translating documents and customer messages</li>
+      <li>Workflow automation with n8n calling your own model</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ 03 -->
+<section class="chapter" id="ch03">
+  <div class="kicker">Chapter 03 <span class="lvl i">Intermediate</span></div>
+  <h1>How AI inference works: the sizing physics</h1>
+  <p class="lede">Three numbers decide almost every hardware choice: how much memory the model needs, how fast that memory can be read, and how many people will use it at once. Get these right and the rest is detail.</p>
+  <div class="callout plain"><span class="t">In plain English</span>
+    <p>Picture the AI model as a huge reference book and the graphics card as a desk. <b>The book must fit on the desk</b> (that is VRAM, measured in GB). <b>How fast you can flip through it</b> decides how quickly answers appear (that is bandwidth). <b>How many people ask questions at once</b> decides whether you need one desk or two.</p>
+    <p><b>Beginner shortcut:</b> you can skip the formulas. Use Figure 3.1 to find a model size that fits your card, and pick a card with at least <b>24 GB</b> of VRAM. That runs the most popular 20B–32B models well for a small team. Come back to the rest of this chapter when you plan an upgrade.</p>
+  </div>
+
+  <h2>Parameters, precision and memory</h2>
+  <p><i>Quantization</i> is like saving a photo as a smaller JPEG: the file shrinks a lot and you barely notice the difference. A "4-bit" model is the compressed version; it is what beginners should almost always use, and it's what Ollama downloads by default.</p>
+  <p>An LLM is a large set of numbers (weights or <i>parameters</i>). A "32B" model has 32 billion of them. Each is stored at some precision: 16 bits (2 bytes) in the original release, or <b>quantized</b> to 8, 5 or 4 bits to save memory. Modern 4-bit methods (GGUF Q4_K_M, AWQ, GPTQ, MXFP4/NVFP4) lose only a little quality for most business tasks while cutting memory to roughly a quarter of the 16-bit size.</p>
+  <div class="callout"><span class="t">Rule of thumb: memory for weights</span>
+    <p><code>Weights (GB) ≈ parameters (billions) × bits per weight ÷ 8 × 1.05</code></p>
+    <p>At 4-bit (≈4.6 effective bits for Q4_K_M) that is about <b>0.6 GB per billion parameters</b>. At 8-bit, about <b>1.1 GB</b>. At 16-bit, about <b>2.1 GB</b>. Then add room for the runtime and the KV cache (below).</p>
+  </div>
+  <figure>{{CHART_VRAM}}
+    <figcaption><b>Figure 3.1 — GPU memory needed by model size.</b> Includes ~1.5–8 GB for runtime and an 8k-token context. Dashed lines mark the total VRAM of each reference build. gpt-oss-120b ships natively in 4-bit MXFP4 (~63 GB of weights), so it needs slightly less than this generic estimate.</figcaption></figure>
+  {{TABLE_VRAM}}
+
+  <h2>Mixture-of-Experts (MoE) models <span class="lvl i">Intermediate</span></h2>
+  <p>Many of the best open models are <b>MoE</b>: the model has many "expert" sub-networks but activates only a few per token. gpt-oss-120b has 117B total parameters but only ~5.1B active per token; Qwen3-30B-A3B has 30B total and ~3B active. Two consequences: (1) you still need memory for <i>all</i> the weights, but (2) generation speed behaves like a much smaller model, because only the active weights are read for each token. MoE also tolerates partial offload: inactive experts can live in system RAM (llama.cpp's <code>--n-cpu-moe</code> option) with a modest speed penalty, which is how a 64 GB Professional build can run a 120B MoE model.</p>
+
+  <h2>Memory bandwidth decides speed</h2>
+  <p>To produce each token, the GPU must read every active weight once. Generation (decode) is therefore usually <b>memory-bandwidth bound</b>, not compute bound:</p>
+  <div class="callout"><span class="t">Rule of thumb: single-user generation speed</span>
+    <p><code>tokens/s ≈ memory bandwidth (GB/s) ÷ active weight size (GB) × ~0.6 efficiency</code></p>
+    <p>Example: RTX 5090 (1,792 GB/s) on a 32B 4-bit model (~19.3 GB): 1,792 ÷ 19.3 × 0.6 ≈ <b>{{TPS_5090}} tokens/s</b>. Comfortable reading speed is about 8–10 tokens/s.</p>
+  </div>
+  <figure>{{CHART_TPS}}
+    <figcaption><b>Figure 3.2 — Estimated single-user speed on a 32B dense model at 4-bit.</b> Theoretical estimate from bandwidth using the formula above; measured results are typically within ±25%. Unified-memory systems hold far larger models but generate more slowly on dense models; they shine with MoE models whose active weights are small.</figcaption></figure>
+
+  <h2>The KV cache: why long conversations use memory <span class="lvl a">Advanced</span></h2>
+  <p>While generating, the model keeps a cache of keys and values for every token in the conversation so far. Its size per token is:</p>
+  <p><code>KV bytes/token = 2 × layers × KV heads × head dimension × bytes per value</code></p>
+  <p>For a Llama-3-class 70B model (80 layers, 8 KV heads, head dimension 128, 16-bit cache): 2 × 80 × 8 × 128 × 2 = 327,680 bytes ≈ <b>0.31 MB per token</b>. A single 32k-token conversation therefore needs ~10 GB of cache <i>on top of</i> the weights; ten simultaneous 8k conversations need ~25 GB. Quantizing the cache to 8-bit halves this. This is the most common reason a model that "fits" still runs out of memory under real use.</p>
+
+  <h2>Prefill vs decode <span class="lvl a">Advanced</span></h2>
+  <p>Processing your prompt (<b>prefill</b>) is compute-bound and fast: thousands of tokens per second on a modern GPU. Generating the answer (<b>decode</b>) is bandwidth-bound and slower. Document Q&amp;A sends long prompts (retrieved passages) and gets short answers, so it is prefill-heavy and runs well even on modest hardware. Long-form drafting is decode-heavy.</p>
+
+  <h2>Concurrency: how many users? <span class="lvl i">Intermediate</span></h2>
+  <p>People do not type continuously. A good planning ratio is that <b>10–15% of named users are active at the same moment</b> during business hours. A 50-person company therefore sees 5–8 concurrent requests at peak. Engines with <b>continuous batching</b> (vLLM, SGLang, llama.cpp server with parallel slots) serve many requests together: total throughput rises almost linearly with batch size until compute saturates, while each user's speed falls only gradually.</p>
+  <table>
+    <thead><tr><th>Tier</th><th>Named users</th><th>Peak concurrent</th><th>Engine</th><th>Per-user speed at peak (typical)</th></tr></thead>
+    <tbody>
+      <tr><td>Starter (24 GB)</td><td>1–10</td><td>1–2</td><td>Ollama / llama.cpp</td><td>25–60 tok/s (MoE 20–30B) · 20–30 tok/s (dense 32B)</td></tr>
+      <tr><td>Professional (64 GB)</td><td>10–50</td><td>2–8</td><td>vLLM tensor-parallel ×2</td><td>30–60 tok/s on 30B-class; 15–25 tok/s on 70B</td></tr>
+      <tr><td>Business (192 GB)</td><td>50–200</td><td>8–30</td><td>vLLM / SGLang</td><td>40–80 tok/s on gpt-oss-120b; agents run concurrently</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><span class="t">Sizing worksheet</span>
+    <ol>
+      <li>Pick the largest model you need for quality (test in a pilot first; Chapter 10).</li>
+      <li>Weights GB = params × 0.6 (4-bit).</li>
+      <li>KV GB = peak concurrent users × average context tokens × KV MB/token ÷ 1,000.</li>
+      <li>Add 10% runtime overhead, plus any second model (embeddings, a fast small model) you want resident.</li>
+      <li>Choose GPUs whose combined VRAM exceeds the total by at least 15%.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ 04 -->
+<section class="chapter" id="ch04">
+  <div class="kicker">Chapter 04 <span class="lvl i">Intermediate</span></div>
+  <h1>Reference architecture</h1>
+  <p class="lede">A small business AI data center is a layered system. Each layer has one job, and each can be replaced without disturbing the others.</p>
+  <div class="callout plain"><span class="t">In plain English</span>
+    <p>This chapter is the "map" of the whole system. A beginner only needs <b>four</b> of the boxes in Figure 4.1 to get started: the hardware, Ubuntu, <b>Ollama</b> (runs the model) and <b>Open WebUI</b> (the chat window). Everything else is an add-on for later: LiteLLM (handing out separate access keys), vLLM (serving many people at once), SSO (company logins), monitoring dashboards. The table marks the beginner essentials with <span class="pill">Start here</span>.</p>
+  </div>
+  <figure>{{DIAG_STACK}}
+    <figcaption><b>Figure 4.1 — The software stack.</b> Everything above the OS runs as Docker containers defined in a single Compose file you keep under version control.</figcaption></figure>
+
+  <h2>Layer responsibilities</h2>
+  <table>
+    <thead><tr><th>Layer</th><th>Recommended (open source)</th><th>Alternatives</th><th>Why this choice</th></tr></thead>
+    <tbody>
+      <tr><td>Hypervisor / OS <span class="pill">Start here</span></td><td>Ubuntu Server 24.04 LTS</td><td>Proxmox VE, Debian 12/13, Rocky Linux</td><td>Best NVIDIA driver &amp; CUDA support; 10-year support window with Pro.</td></tr>
+      <tr><td>Containers <span class="pill">Start here</span></td><td>Docker Engine + Compose</td><td>Podman, k3s (Kubernetes)</td><td>Simple, well documented; GPU support via NVIDIA Container Toolkit.</td></tr>
+      <tr><td>Inference (simple) <span class="pill">Start here</span></td><td>Ollama</td><td>llama.cpp server, LM Studio (desktop)</td><td>One-command model pulls; automatic GPU/CPU split; great for pilots.</td></tr>
+      <tr><td>Inference (scale)</td><td>vLLM</td><td>SGLang, TensorRT-LLM, TGI</td><td>Continuous batching + PagedAttention: highest throughput per GPU.</td></tr>
+      <tr><td>Gateway</td><td>LiteLLM Proxy</td><td>Kong AI Gateway, OpenRouter (cloud)</td><td>Per-key budgets, logging, routing, fallbacks, OpenAI-compatible.</td></tr>
+      <tr><td>Chat UI + RAG <span class="pill">Start here</span></td><td>Open WebUI</td><td>LibreChat, AnythingLLM</td><td>Polished UI, user groups, document upload, tools, model presets.</td></tr>
+      <tr><td>Vector database</td><td>Qdrant</td><td>pgvector, Weaviate, Milvus, Chroma</td><td>Fast, filterable, simple to back up; single container.</td></tr>
+      <tr><td>Automation</td><td>n8n (self-hosted)</td><td>Node-RED, Windmill, Activepieces</td><td>Visual workflows with native AI/LLM nodes; 400+ integrations.</td></tr>
+      <tr><td>Speech</td><td>faster-whisper / whisper.cpp</td><td>NVIDIA Parakeet</td><td>Accurate local transcription for meetings and calls.</td></tr>
+      <tr><td>Identity</td><td>Authentik</td><td>Keycloak, Microsoft Entra ID / Google (OIDC)</td><td>Single sign-on, MFA, groups; one place to disable a leaver.</td></tr>
+      <tr><td>Reverse proxy</td><td>Caddy</td><td>Nginx Proxy Manager, Traefik</td><td>Automatic TLS, tiny config.</td></tr>
+      <tr><td>Remote access <span class="pill">Start here</span></td><td>Tailscale (or Headscale)</td><td>WireGuard, Netbird, Cloudflare Tunnel</td><td>No inbound ports; device-level ACLs; MFA via your IdP.</td></tr>
+      <tr><td>Monitoring</td><td>Prometheus + Grafana + DCGM exporter</td><td>Netdata, Zabbix</td><td>GPU temperature, memory, power and utilization dashboards.</td></tr>
+      <tr><td>Backup <span class="pill">Start here</span></td><td>Restic → TrueNAS → offsite S3/B2</td><td>BorgBackup, Proxmox Backup Server</td><td>Encrypted, deduplicated, verifiable.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How a request flows</h2>
+  <figure>{{DIAG_FLOW}}
+    <figcaption><b>Figure 4.2 — Request path.</b> Open WebUI can call the engines directly, but routing through LiteLLM gives you one place for keys, budgets, logs and model routing.</figcaption></figure>
+
+  <h2>Network architecture <span class="lvl i">Intermediate</span></h2>
+  <p>The AI server holds your most sensitive data in one place, so it must be isolated. Use a dedicated firewall (not the ISP's router) and split the network into VLANs so that a compromised laptop, guest phone or smart camera cannot reach the AI server's management interfaces.</p>
+  <p><b>Beginner version:</b> if VLANs are new to you, start simpler. Plug the AI server into your existing router, turn on your router's <i>guest Wi-Fi</i> for visitors and smart devices, and never set up port forwarding. Add the dedicated firewall and VLANs when you move to the Professional tier or when you handle sensitive client data.</p>
+  <figure>{{DIAG_NET}}
+    <figcaption><b>Figure 4.3 — Segmented network.</b> Solid arrows are physical/VLAN paths; dashed arrows are encrypted outbound-initiated tunnels. No port forwarding is required on the router.</figcaption></figure>
+  <table>
+    <thead><tr><th>VLAN</th><th>Subnet (example)</th><th>Members</th><th>Allowed to reach</th></tr></thead>
+    <tbody>
+      <tr><td>10 Management</td><td>10.10.10.0/24</td><td>IPMI/BMC, switch, UPS, Proxmox UI</td><td>Only from admin VPN devices</td></tr>
+      <tr><td>20 AI Servers</td><td>10.10.20.0/24</td><td>GPU server, NAS, Qdrant</td><td>Internet (updates, model downloads) via proxy/allow-list</td></tr>
+      <tr><td>30 Office</td><td>10.10.30.0/24</td><td>Staff devices</td><td>AI VLAN on TCP 443 only; internet</td></tr>
+      <tr><td>40 Guest / IoT</td><td>10.10.40.0/24</td><td>Visitors, cameras, TVs</td><td>Internet only</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 05 -->
+<section class="chapter" id="ch05">
+  <div class="kicker">Chapter 05 <span class="lvl i">Intermediate</span></div>
+  <h1>Hardware deep dive</h1>
+  <p class="lede">Spend on the GPU first, ECC memory and a quality power supply second, and everything else is commodity. This chapter explains each component and how to choose it.</p>
+  <div class="callout plain"><span class="t">In plain English: the beginner's buying rules</span>
+    <ol>
+      <li><b>Graphics card:</b> NVIDIA, with the most memory (VRAM) you can afford. 24 GB minimum for business use; 32 GB is better. NVIDIA is easiest because almost all AI software is built for it first.</li>
+      <li><b>Power supply:</b> a reputable brand, "80 PLUS Gold" or better, with at least 30% more watts than your parts need. A cheap power supply is the most common cause of mysterious crashes.</li>
+      <li><b>System memory (RAM):</b> at least as much as your graphics card's memory; 64 GB is a good start.</li>
+      <li><b>Storage:</b> a fast NVMe SSD (2 TB) for the system and models, plus two hard drives that mirror each other for your files.</li>
+      <li><b>Battery backup (UPS):</b> "pure sine wave", sized above your computer's maximum power.</li>
+    </ol>
+    <p>Everything else can be ordinary, mid-range PC parts. The tables below explain the options in detail; it's fine to skim them on a first read.</p>
+  </div>
+
+  <h2>GPUs and accelerators</h2>
+  {{TABLE_HW}}
+  <p class="caption">*Estimated single-user tokens/s on a 32B dense model at 4-bit, from the bandwidth formula in Chapter 3. Prices approximate, December 2026.</p>
+
+  <h3>NVIDIA consumer cards (GeForce RTX)</h3>
+  <p>The best performance per dollar and the broadest software support: every inference engine targets CUDA first. <b>RTX 5090 (32 GB)</b> is the sweet spot for new builds. A <b>used RTX 3090 (24 GB)</b> remains the value champion for a Starter build: buy from sellers who show a stress-test result, and budget for new thermal pads. Consumer cards are large (often 3–4 slots), draw high transient power, and use open-air coolers that exhaust heat into the case, so plan airflow and slot spacing. Power-limiting a 5090 to ~450 W (<code>nvidia-smi -pl 450</code>) typically costs under 10% of inference speed and saves ~125 W of heat.</p>
+  <h3>NVIDIA workstation cards (RTX PRO Blackwell)</h3>
+  <p>The <b>RTX PRO 6000 Blackwell</b> carries 96 GB of ECC VRAM on one card. The <b>Max-Q</b> variant is a 300 W, two-slot blower card designed to be stacked four to a server, exhausting heat out of the rear. Cost per GB of VRAM is similar to consumer cards, but density, ECC, blower cooling and enterprise drivers make it the right choice once you need more than 64 GB.</p>
+  <h3>AMD and Intel GPUs</h3>
+  <p>AMD's Radeon (including the 32 GB Radeon AI PRO R9700) works with llama.cpp, Ollama and vLLM through ROCm, and is often cheaper per GB. Expect more setup effort and occasional gaps in support for brand-new model architectures. Intel Arc Pro cards are the lowest-cost route to 24 GB per card but have the least mature ecosystem. Choose these only if you are comfortable troubleshooting.</p>
+  <h3>Unified-memory systems</h3>
+  <p><b>Apple Mac Studio (M3 Ultra, up to 512 GB)</b>, <b>NVIDIA DGX Spark (128 GB)</b> and <b>AMD Ryzen AI Max+ 395 mini-PCs (128 GB)</b> share one large memory pool between CPU and GPU. They hold enormous models quietly at 140–270 W, but their bandwidth is 3–7× lower than a high-end discrete GPU, and their prompt-processing compute is lower, so they serve a single user or small team well, especially with MoE models, and a busy office poorly. They make excellent Starter systems for capacity-hungry, low-concurrency use, or a second node for experimentation.</p>
+  <div class="callout"><span class="t">Multi-GPU notes</span>
+    <ul>
+      <li><b>Tensor parallelism</b> (vLLM <code>--tensor-parallel-size 2</code>) splits each layer across GPUs; both GPUs work on every token, speeding up generation. Use matched GPUs and give each at least PCIe 4.0 x8, ideally x16.</li>
+      <li><b>Pipeline/layer split</b> (Ollama, llama.cpp default) places different layers on different GPUs. Simpler and tolerant of mismatched cards, but adds little speed: it mainly adds capacity.</li>
+      <li>Consumer motherboards share CPU PCIe lanes (often x8/x8 with two cards). Threadripper and EPYC platforms provide enough lanes for x16 per GPU plus fast NVMe.</li>
+    </ul>
+  </div>
+
+  <h2>CPU and platform</h2>
+  <p>The CPU is rarely the bottleneck for GPU inference, but the <i>platform</i> decides how many GPUs, how much memory and how many PCIe lanes you get.</p>
+  <table>
+    <thead><tr><th>Platform</th><th>PCIe 5.0 lanes</th><th>Memory channels / max</th><th>ECC</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td>AMD AM5 (Ryzen 9000)</td><td>24 usable</td><td>2 ch / 192–256 GB</td><td>Unbuffered ECC on some boards</td><td>Starter, 1 GPU (2 at x8)</td></tr>
+      <tr><td>AMD TRX50 (Threadripper 9000)</td><td>48 + 32 Gen4</td><td>4 ch / 1 TB RDIMM</td><td>Yes</td><td>Professional, 2–3 GPUs</td></tr>
+      <tr><td>AMD SP5 (EPYC 9005)</td><td>128</td><td>12 ch / 3+ TB RDIMM</td><td>Yes</td><td>Business, 4–8 GPUs, CPU offload</td></tr>
+      <tr><td>Intel W790 (Xeon W)</td><td>64–112</td><td>4–8 ch</td><td>Yes</td><td>Alternative to Threadripper</td></tr>
+    </tbody>
+  </table>
+  <p>Many-channel platforms (EPYC: 12 channels, ~600 GB/s) also make <b>CPU offload</b> viable: large MoE models can keep their experts in system RAM and still generate at usable speed. That is why the Business build carries 384 GB of RAM.</p>
+
+  <h2>System memory (RAM)</h2>
+  <ul>
+    <li><b>Capacity:</b> at least equal to total VRAM, ideally 2×. Model files are memory-mapped during loading, and RAG ingestion, databases and containers all need room.</li>
+    <li><b>ECC:</b> strongly recommended on anything that stores business data. ECC corrects single-bit errors that would otherwise silently corrupt files, databases and ZFS pools.</li>
+    <li><b>Population:</b> fill every channel with identical DIMMs (one per channel) for full bandwidth. Mixing sizes or speeds forces the slowest common setting.</li>
+  </ul>
+
+  <h2>Storage</h2>
+  <table>
+    <thead><tr><th>Pool</th><th>Media</th><th>Size guide</th><th>Holds</th><th>Protection</th></tr></thead>
+    <tbody>
+      <tr><td>Boot/OS</td><td>NVMe SSD</td><td>500 GB+</td><td>OS, Docker images</td><td>Mirror (Pro+) or config backup</td></tr>
+      <tr><td>Models &amp; databases</td><td>NVMe Gen4/5</td><td>2–8 TB</td><td>Model files (8–130 GB each), vector DB, Postgres</td><td>ZFS mirror; snapshots</td></tr>
+      <tr><td>Bulk / documents</td><td>NAS HDD (CMR)</td><td>3× your data</td><td>Company files, ingest sources</td><td>RAIDZ1/RAIDZ2</td></tr>
+      <tr><td>Backups</td><td>NAS + offsite cloud</td><td>2× protected data</td><td>Encrypted Restic repos</td><td>3-2-1 rule</td></tr>
+    </tbody>
+  </table>
+  <p>Use NAS-rated CMR drives (not SMR) for ZFS. For the Business tier, use enterprise NVMe with power-loss protection: consumer SSDs can lose in-flight writes during a sudden power cut.</p>
+
+  <h2>Power supply and UPS</h2>
+  <p><b>PSU sizing:</b> add up the CPU's maximum power and every GPU's board power, add 150 W for the rest, and choose a PSU rated at least 30% higher. Modern GPUs produce millisecond transient spikes well above their rating; ATX 3.1 PSUs are designed to absorb them. Use the native 12V-2x6 cable, fully seated, with no tight bend within 35 mm of the connector.</p>
+  <p><b>UPS sizing:</b> the UPS must cover peak watts (not VA) with headroom, deliver a <b>pure sine wave</b> (active-PFC PSUs can shut down on stepped approximations), and signal the server to shut down cleanly before the battery is exhausted. Line-interactive is adequate for Starter and Professional; <b>online double-conversion</b> is preferred for Business because it filters all power continuously with zero transfer time.</p>
+
+  <h2>Cooling</h2>
+  <p>Every watt consumed becomes heat: <code>BTU/h = watts × 3.412</code>. A Professional build at full load produces about the heat of a 1,500 W space heater. Use front-to-back airflow, blanking panels in empty rack units, positive case pressure with filtered intakes, and keep GPU memory-junction temperatures under ~95 °C (check with <code>nvidia-smi -q -d TEMPERATURE</code>). Chapter 7 covers room-level cooling.</p>
+
+  <h2>Network gear</h2>
+  <ul>
+    <li><b>Firewall:</b> a small x86 appliance running OPNsense or pfSense, with at least 4 ports. Not the ISP router.</li>
+    <li><b>Switch:</b> managed (802.1Q VLANs), 2.5 GbE for Starter, 10 GbE between server and NAS for Professional, 25 GbE for Business.</li>
+    <li><b>Wi-Fi:</b> VLAN-aware access points so each SSID maps to the right segment.</li>
+    <li><b>Internet:</b> a business-class line with a static IP if you will host anything public, and a 4G/5G failover router if downtime is costly.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 06 -->
+<section class="chapter" id="ch06">
+  <div class="kicker">Chapter 06 <span class="lvl b">Beginner</span></div>
+  <h1>Three reference builds</h1>
+  <p class="lede">Each build is a complete, balanced system: compute, storage, power protection and networking. Pick the tier that matches your user count and largest model, then adapt.</p>
+  <div class="callout plain"><span class="t">Which build should a beginner choose?</span><p><b>Start with the Starter build.</b> It is an ordinary PC tower assembled from standard parts, plugs into a normal outlet, and runs the models most small businesses need. If you have built a gaming PC before, you can build this. If you never have, a local computer shop will assemble it from this parts list for a modest fee (typically $100–250), and you can follow Chapter 9 from there. The Professional and Business builds are for when you have more users, a dedicated room, and some experience.</p></div>
+  <figure>{{CHART_BOM}}
+    <figcaption><b>Figure 6.1 — Where the money goes.</b> GPUs are about a quarter of the Starter budget, a third of Professional and close to 40% of Business; power protection and networking are a meaningful share at every tier and are not optional.</figcaption></figure>
+
+  <h2>Build 1 — Starter <span class="pill">{{T_STARTER}}</span></h2>
+  <p><b>Profile:</b> {{DESC_STARTER}}. A quiet tower under a desk or on a shelf, plugged into a normal 15 A outlet. Runs gpt-oss-20b, Qwen3-30B-A3B or Qwen3-32B at 4-bit comfortably for a small team, plus an embedding model for document search. Upgrade path: swap the 3090 for an RTX 5090, add a second GPU at x8, or grow RAM to 128 GB.</p>
+  {{BOM_STARTER}}
+
+  <h2>Build 2 — Professional <span class="pill">{{T_PRO}}</span></h2>
+  <p><b>Profile:</b> {{DESC_PROFESSIONAL}}. A 4U server in a lockable 18U rack with a dedicated NAS and rack UPS. Two RTX 5090s in tensor-parallel give 64 GB of fast VRAM: enough for a 70B dense model at 4-bit or a 32B model at 8-bit serving many users, or a 120B MoE with partial expert offload. Threadripper provides x16 lanes to both GPUs and room for a third later.</p>
+  {{BOM_PRO}}
+  <div class="callout warn"><span class="t">Fitting two RTX 5090s</span><p>Two 575 W cards plus a 350 W CPU can exceed 1,500 W at peak. Power-limit both GPUs to 450 W, choose two-slot card designs (or water-cooled versions) for slot spacing, and verify the chassis has unobstructed intake directly in front of the GPUs. If you prefer blower cards and quieter operation, substitute one RTX PRO 6000 Blackwell Max-Q (96 GB) for both 5090s at a higher cost.</p></div>
+
+  <h2>Build 3 — Business <span class="pill">{{T_BIZ}}</span></h2>
+  <p><b>Profile:</b> {{DESC_BUSINESS}}. A true GPU server with redundant power supplies, a BMC for remote management, online UPS and 25 GbE storage network. Two RTX PRO 6000 Max-Q cards (192 GB ECC VRAM) run gpt-oss-120b or Qwen3-235B-A22B at 4-bit for dozens of concurrent users and agents, with two empty slots to double capacity later. This tier needs a dedicated 240 V circuit and a cooled room.</p>
+  {{BOM_BIZ}}
+
+  <h2>Substitutions and savings</h2>
+  <table>
+    <thead><tr><th>To save money</th><th>Trade-off</th></tr></thead>
+    <tbody>
+      <tr><td>Buy refurbished servers (Dell/Supermicro/HPE) and used enterprise RAM</td><td>Louder; older PCIe; check GPU fit and power connectors</td></tr>
+      <tr><td>Use the Starter tower as the NAS later and buy a GPU server separately</td><td>Two machines to manage</td></tr>
+      <tr><td>Skip the rack; use a well-ventilated closet shelf</td><td>Less physical security, harder cabling</td></tr>
+      <tr><td>Replace Professional GPUs with 2× used RTX 3090 (48 GB)</td><td>Saves ~$3,100; ~half the speed; 70B only at tight 4-bit</td></tr>
+      <tr><td>Use a 128 GB unified-memory mini-PC instead of the Starter tower</td><td>Silent and efficient, large models fit; 3–7× slower on dense models</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 07 -->
+<section class="chapter" id="ch07">
+  <div class="kicker">Chapter 07 <span class="lvl b">Beginner</span></div>
+  <h1>Site preparation: power, heat, noise and space</h1>
+  <p class="lede">Most home-lab failures are environmental: a tripped breaker, a hot closet, a dusty intake. Prepare the room before the hardware arrives.</p>
+  <div class="callout plain"><span class="t">In plain English</span><p>For the <b>Starter</b> build: put it in a room that stays at normal room temperature, not in a closed cupboard, plugged into its UPS, on a circuit that doesn't also run a space heater or microwave. That's it. The rest of this chapter matters for the bigger builds, which use as much electricity as a space heater and produce as much heat.</p></div>
+
+  <h2>Power budget</h2>
+  {{TABLE_POWER}}
+  <figure>{{CHART_POWER}}
+    <figcaption><b>Figure 7.1 — Monthly electricity at typical average load.</b> Average load assumes business-hours use with idle nights and weekends. Add 20–40% if you must actively cool the room.</figcaption></figure>
+
+  <h2>Circuits</h2>
+  <ul>
+    <li>A North American 15 A / 120 V circuit supplies 1,800 W, but continuous loads should stay under <b>80% (1,440 W)</b>. A 20 A / 120 V circuit allows 1,920 W continuous.</li>
+    <li><b>Starter:</b> any normal outlet, ideally on a circuit not shared with a microwave, space heater or laser printer.</li>
+    <li><b>Professional:</b> a dedicated 20 A / 120 V circuit (NEMA 5-20R), installed by an electrician.</li>
+    <li><b>Business:</b> a dedicated 30 A / 240 V circuit (e.g., NEMA L6-30R) feeding the UPS. Plan with your electrician whether your panel has capacity.</li>
+    <li>Outside North America, the same logic applies with 230 V circuits (10/16 A); a 16 A / 230 V circuit supports ~2.9 kW continuous.</li>
+  </ul>
+
+  <h2>Cooling the room</h2>
+  <p>Heat output equals power draw. A closet with a closed door will reach unsafe temperatures within an hour under a Professional-tier load. Options, from least to most expensive:</p>
+  <ol>
+    <li><b>Open placement</b> in a large room with HVAC (Starter only).</li>
+    <li><b>Closet with active ventilation</b>: a louvered door or intake grille low, plus an inline duct fan high (150–300 CFM) exhausting to an adjacent space or attic. Adequate to ~800 W continuous.</li>
+    <li><b>Ductless mini-split</b> (9,000–12,000 BTU/h) in a dedicated room: the right answer for Professional and Business tiers. It also controls humidity (target 40–60% RH).</li>
+  </ol>
+  <p>Target an intake temperature of 18–27 °C (ASHRAE recommended range). Put a temperature/humidity sensor at the rack front and alert on it (Chapter 13).</p>
+
+  <h2>Noise</h2>
+  <p>Consumer towers under load run ~35–45 dBA. A 4U server with GPUs under load can reach 55–65 dBA, and a 2U/1U enterprise server 70+ dBA, roughly a vacuum cleaner. Keep rack-mounted tiers out of living and meeting spaces; a basement, garage (if climate-controlled) or utility room is ideal. Acoustic racks exist but trap heat; use them only with adequate airflow.</p>
+
+  <h2>Physical space and rack layout</h2>
+  <figure>{{DIAG_RACK}}
+    <figcaption><b>Figure 7.2 — Professional-tier 18U rack elevation.</b> Leave 1U gaps above hot equipment only if blanked; otherwise hot exhaust recirculates to the front.</figcaption></figure>
+  <ul>
+    <li>Floor: a loaded 18U rack weighs 150–250 kg (330–550 lb); a 42U Business rack can exceed 450 kg. Confirm floor load on upper stories and use the leveling feet.</li>
+    <li>Clearance: 75 cm (30 in) front and rear for service; keep the rear exhaust away from walls.</li>
+    <li>Water: never under plumbing, beside a water heater, or on a basement floor prone to flooding; raise the rack on a plinth and add a water sensor.</li>
+    <li>Security: lockable room or rack; the server holds all your AI conversations and documents.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 08 -->
+<section class="chapter" id="ch08">
+  <div class="kicker">Chapter 08 <span class="lvl i">Intermediate</span></div>
+  <h1>The physical build</h1>
+  <p class="lede">Assemble on a clean, static-safe table, test outside the case first if you are new to builds, and burn in for 24 hours before trusting the machine with real data.</p>
+  <div class="callout plain"><span class="t">Never built a computer?</span><p>Building a PC is like assembling furniture with very clear instructions: parts only fit one way. Watch one complete "PC build" video for your exact motherboard or case before you start, keep the motherboard manual open, and go slowly. Or have a local shop assemble it and run the burn-in tests for you; tell them it must pass "24 hours of memory and GPU stress testing".</p></div>
+
+  <h2>Tools and supplies</h2>
+  <div class="two">
+    <ul class="check"><li>Phillips #1 and #2 magnetic screwdrivers</li><li>Anti-static wrist strap and mat</li><li>Flush cutters, velcro ties, cable labels</li><li>Isopropyl alcohol (99%) and lint-free wipes</li></ul>
+    <ul class="check"><li>Thermal paste (if cooler lacks pre-applied)</li><li>Torque-limiting screwdriver for TR/EPYC sockets</li><li>USB stick (8 GB+) for the OS installer</li><li>Headlamp; a second monitor and keyboard</li></ul>
+  </div>
+
+  <h2>Assembly sequence</h2>
+  <ol class="steps">
+    <li><b>Inventory and inspect.</b> Check every box against the BOM. Photograph serial numbers for warranty and asset records.</li>
+    <li><b>Prepare the motherboard on its box.</b> Install the CPU (match the triangle; for Threadripper/EPYC, follow the numbered torque sequence on the socket frame), then memory in the channel slots specified by the manual, then M.2 NVMe drives with their heatsinks.</li>
+    <li><b>Mount the CPU cooler.</b> Remove the protective film from the cold plate; a pea-sized dot (AM5) or the supplied pre-applied pad (TR/EPYC). Tighten diagonally.</li>
+    <li><b>Bench test (recommended).</b> Connect PSU, one GPU and a monitor outside the case. Power on, enter BIOS, confirm all memory and drives are detected. Power off.</li>
+    <li><b>Install into chassis.</b> Fit standoffs only where the board has holes. Mount the board, then the PSU (fan facing a filtered intake), then fans configured front/bottom intake, rear/top exhaust.</li>
+    <li><b>Install GPUs.</b> Use the CPU-connected x16 slots (manual will say which). Support heavy cards with the included bracket. Connect each 12V-2x6 cable fully until it clicks, with no sharp bend near the plug. One cable per GPU; never use daisy-chained splitters.</li>
+    <li><b>Cable management.</b> Route cables behind the tray; keep the GPU intake area clear. Label both ends of every data cable.</li>
+    <li><b>Rack it (Pro/Business).</b> Install rails at the planned U position, two people to lift, then connect to the PDU, and the PDU to the UPS. Connect the UPS's USB or network management card to the server.</li>
+  </ol>
+
+  <h2>BIOS/UEFI settings</h2>
+  <table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Firmware</td><td>Update to latest stable first</td><td>Memory compatibility, security fixes</td></tr>
+      <tr><td>Memory profile</td><td>EXPO/XMP (desktop) or JEDEC default (servers)</td><td>Rated speed; ECC on servers</td></tr>
+      <tr><td>Above 4G Decoding + Resizable BAR</td><td>Enabled</td><td>Required for large-VRAM GPUs</td></tr>
+      <tr><td>SR-IOV / IOMMU (AMD-Vi / VT-d)</td><td>Enabled if using Proxmox passthrough</td><td>GPU passthrough to VMs</td></tr>
+      <tr><td>PCIe slot speed</td><td>Auto / Gen4 if Gen5 risers are unstable</td><td>Stability with risers</td></tr>
+      <tr><td>Restore on AC power loss</td><td>Power On</td><td>Comes back after an outage</td></tr>
+      <tr><td>Secure Boot</td><td>Enabled (enroll MOK for NVIDIA driver)</td><td>Boot-chain integrity</td></tr>
+      <tr><td>Fan curves</td><td>Bias case fans to GPU temperature if supported</td><td>GPU is the main heat source</td></tr>
+      <tr><td>BMC/IPMI</td><td>Change default password; management VLAN only</td><td>BMCs are a common attack target</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Burn-in (24 hours)</h2>
+  <p>New hardware fails most often in its first days. Stress every subsystem before production:</p>
+<pre><span class="c"># Memory: one full pass of MemTest86 from USB (overnight for large ECC configs)</span>
+<span class="c"># CPU + RAM under Linux:</span>
+sudo apt install -y stress-ng smartmontools nvme-cli
+stress-ng --cpu 0 --vm 4 --vm-bytes 80% --timeout 4h --metrics-brief
+<span class="c"># GPUs: gpu-burn (builds from source) for 2 hours</span>
+git clone https://github.com/wilicc/gpu-burn &amp;&amp; cd gpu-burn &amp;&amp; make
+./gpu_burn -tc 7200
+<span class="c"># Watch temps and power in another terminal:</span>
+nvidia-smi --query-gpu=index,temperature.gpu,power.draw,clocks.sm,utilization.gpu --format=csv -l 5
+<span class="c"># Drives:</span>
+sudo smartctl -t long /dev/sda ; sudo nvme smart-log /dev/nvme0</pre>
+  <div class="callout warn"><span class="t">Pass criteria</span><ul><li>Zero memory errors; zero ECC corrected errors in <code>dmesg</code> / <code>edac-util</code>.</li><li>GPU core under 85 °C, memory junction under 95 °C, no clock throttling for thermal reasons.</li><li>No PSU shutdowns when both GPUs start simultaneously.</li><li>UPS test: pull the UPS wall plug; the server must keep running and, at the configured threshold, shut down cleanly.</li></ul></div>
+</section>
+
+<!-- ============================================================ 09 -->
+<section class="chapter" id="ch09">
+  <div class="kicker">Chapter 09 <span class="lvl i">Intermediate</span></div>
+  <h1>Software installation</h1>
+  <p class="lede">From a blank disk to a working, private AI service. Commands assume Ubuntu Server 24.04 LTS on bare metal and an NVIDIA GPU; AMD notes are at the end.</p>
+  <div class="callout plain"><span class="t">Two ways through this chapter</span>
+    <p><b>Beginners:</b> do Steps 1 and 2, then jump to the <b>30-Minute Quick Start</b> right after them. Stop there and use your AI for a few weeks.</p>
+    <p><b>Intermediate:</b> when you need separate access keys per team, company logins, HTTPS addresses or more users, continue with Steps 3–6, which replace the Quick Start with a full, production-style setup.</p>
+    <p><b>How to type commands:</b> you'll type these into the server's terminal (or connect from your own computer with <code>ssh yourname@server-ip</code>). Lines starting with <code>#</code> are comments, which you don't type. <code>sudo</code> means "run as administrator" and will ask for your password.</p>
+  </div>
+
+  <h2>Step 1 — Install Ubuntu Server <span class="lvl b">Beginner</span></h2>
+  <ol>
+    <li>Write the Ubuntu Server 24.04 LTS ISO to USB (balenaEtcher or Rufus). Boot it.</li>
+    <li>Choose a minimal install, enable <b>OpenSSH server</b>, import your SSH public key, and set a static IP on the AI VLAN (e.g., 10.10.20.10).</li>
+    <li>For mirrored boot drives, configure the storage layout as a software RAID1 or install on ZFS.</li>
+  </ol>
+<pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo apt install -y build-essential git curl htop nvtop jq unattended-upgrades
+sudo dpkg-reconfigure -plow unattended-upgrades   <span class="c"># automatic security patches</span>
+sudo timedatectl set-timezone America/New_York     <span class="c"># your zone</span></pre>
+
+  <h2>Step 2 — NVIDIA driver <span class="lvl b">Beginner</span></h2>
+<pre>sudo ubuntu-drivers list --gpgpu          <span class="c"># shows recommended server driver</span>
+sudo ubuntu-drivers install --gpgpu       <span class="c"># RTX 50-series / PRO Blackwell need the open kernel modules (570+)</span>
+sudo reboot
+nvidia-smi                                 <span class="c"># every GPU listed, with driver &amp; CUDA version</span>
+sudo nvidia-smi -pm 1                      <span class="c"># persistence mode</span>
+sudo nvidia-smi -pl 450                    <span class="c"># optional power limit per GPU (watts)</span></pre>
+  <p>To make the power limit survive reboots, put the two <code>nvidia-smi</code> commands in a small systemd service.</p>
+
+  <h2>30-Minute Quick Start: your first private AI <span class="lvl b">Beginner</span></h2>
+  <p>After Steps 1 and 2, these commands give you a working ChatGPT-style assistant for your office.</p>
+  <ol class="steps">
+    <li><b>Install Ollama</b> (runs the AI models):
+<pre>curl -fsSL https://ollama.com/install.sh | sh</pre></li>
+    <li><b>Download and test a model.</b> This downloads about 13 GB, then opens a chat in the terminal. Type a question; type <code>/bye</code> to exit.
+<pre>ollama run gpt-oss:20b</pre></li>
+    <li><b>Let the chat window reach Ollama.</b> Ollama only listens to the server itself by default; this lets the Open WebUI container talk to it:
+<pre>sudo systemctl edit ollama
+<span class="c"># in the editor that opens, add these two lines, then save and close:</span>
+[Service]
+Environment="OLLAMA_HOST=0.0.0.0"
+<span class="c"># then restart it:</span>
+sudo systemctl restart ollama</pre></li>
+    <li><b>Install Docker</b> (the "shipping container" system):
+<pre>curl -fsSL https://get.docker.com | sudo sh</pre></li>
+    <li><b>Start Open WebUI</b>, the chat window, with one command:
+<pre>sudo docker run -d -p 3000:8080 \
+  --add-host=host.docker.internal:host-gateway \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+  -v open-webui:/app/backend/data \
+  --name open-webui --restart always \
+  ghcr.io/open-webui/open-webui:main</pre></li>
+    <li><b>Open it.</b> On any computer in the office, browse to <code>http://SERVER-IP:3000</code> (find the IP with <code>ip a</code> on the server). <b>The first account you create becomes the administrator</b>, so do this immediately.</li>
+    <li><b>Lock it down:</b> Admin Panel → Settings → General → turn <i>off</i> "Enable New Sign Ups"; then add each colleague under Admin Panel → Users. Keep your router from forwarding any ports so port 11434 (Ollama) and 3000 stay reachable only inside your office.</li>
+    <li><b>Add more models</b> any time: <code>ollama pull qwen3:32b</code> and <code>ollama pull bge-m3</code> (for searching documents). They appear in the model menu automatically.</li>
+  </ol>
+  <div class="callout good"><span class="t">You're done (for now)</span><p>That's a complete private AI system. Upload documents under <b>Workspace → Knowledge</b>, set up Tailscale for remote access (Chapter 12), and back up the <code>open-webui</code> Docker volume nightly (Chapter 13). Come back to Steps 3–6 when you outgrow it.</p></div>
+
+<h2>Step 3 — Docker and the NVIDIA Container Toolkit <span class="lvl i">Intermediate</span></h2>
+<pre>curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER &amp;&amp; newgrp docker
+
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+  | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
+  | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' \
+  | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+sudo apt update &amp;&amp; sudo apt install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+docker run --rm --gpus all ubuntu nvidia-smi   <span class="c"># must print the GPU table</span></pre>
+
+  <h2>Step 4 — The full Compose stack <span class="lvl i">Intermediate</span></h2>
+  <p>This replaces the Quick Start. First remove the Quick Start's chat container (<code>sudo docker rm -f open-webui</code>; your chats stay in the <code>open-webui</code> volume, so back it up first) and stop the native Ollama (<code>sudo systemctl disable --now ollama</code>) so the Ollama container below can use the GPU and port.</p>
+  <p>Create <code>/opt/ai/</code> with the files below and keep the directory in a private Git repository (without the <code>.env</code> secrets file).</p>
+<pre><span class="h"># /opt/ai/docker-compose.yml</span>
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes: ["ollama:/root/.ollama"]
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h          <span class="c"># keep models loaded in VRAM</span>
+      - OLLAMA_NUM_PARALLEL=4          <span class="c"># concurrent requests per model</span>
+      - OLLAMA_MAX_LOADED_MODELS=2
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_KV_CACHE_TYPE=q8_0      <span class="c"># halves KV-cache memory</span>
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    depends_on: [ollama, qdrant]
+    volumes: ["openwebui:/app/backend/data"]
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OPENAI_API_BASE_URL=http://litellm:4000/v1
+      - OPENAI_API_KEY=${OPENWEBUI_LITELLM_KEY}
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+      - ENABLE_SIGNUP=false
+      - VECTOR_DB=qdrant
+      - QDRANT_URI=http://qdrant:6333
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes: ["qdrant:/qdrant/storage"]
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes: ["./litellm.yaml:/app/config.yaml:ro"]
+    environment:
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - DATABASE_URL=postgresql://litellm:${PG_PASSWORD}@postgres:5432/litellm
+    depends_on: [postgres]
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment: [POSTGRES_USER=litellm, POSTGRES_PASSWORD=${PG_PASSWORD}, POSTGRES_DB=litellm]
+    volumes: ["pg:/var/lib/postgresql/data"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+
+volumes: { ollama: {}, openwebui: {}, qdrant: {}, pg: {}, caddy: {} }</pre>
+
+<pre><span class="h"># /opt/ai/.env   (chmod 600; never commit)</span>
+WEBUI_SECRET_KEY=   <span class="c"># openssl rand -hex 32</span>
+LITELLM_MASTER_KEY=sk-   <span class="c"># sk- followed by openssl rand -hex 24</span>
+OPENWEBUI_LITELLM_KEY=sk-   <span class="c"># a virtual key you create in LiteLLM for Open WebUI</span>
+PG_PASSWORD=        <span class="c"># openssl rand -hex 24</span></pre>
+
+<pre><span class="h"># /opt/ai/litellm.yaml</span>
+model_list:
+  - model_name: fast                     <span class="c"># everyday drafting &amp; chat</span>
+    litellm_params: { model: ollama_chat/gpt-oss:20b, api_base: http://ollama:11434 }
+  - model_name: smart                    <span class="c"># harder reasoning</span>
+    litellm_params: { model: ollama_chat/qwen3:32b, api_base: http://ollama:11434 }
+  - model_name: embed                    <span class="c"># document search</span>
+    litellm_params: { model: ollama/bge-m3, api_base: http://ollama:11434 }
+router_settings:
+  fallbacks: [{ "smart": ["fast"] }]
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL</pre>
+
+<pre><span class="h"># /opt/ai/Caddyfile   (internal CA; swap for a real domain + DNS challenge if you have one)</span>
+ai.office.lan {
+    tls internal
+    reverse_proxy open-webui:8080
+}
+api.office.lan {
+    tls internal
+    reverse_proxy litellm:4000
+}</pre>
+
+<pre>cd /opt/ai &amp;&amp; docker compose up -d
+docker compose exec ollama ollama pull gpt-oss:20b
+docker compose exec ollama ollama pull qwen3:32b
+docker compose exec ollama ollama pull bge-m3
+docker compose exec ollama ollama ps          <span class="c"># loaded models and GPU placement</span></pre>
+  <p>Point your firewall's DNS (Unbound in OPNsense) at the server for <code>ai.office.lan</code> and <code>api.office.lan</code>, install Caddy's internal root certificate on staff devices (or use a real domain with a DNS-01 certificate), then browse to <code>https://ai.office.lan</code>. The first account created becomes the administrator; create it immediately.</p>
+
+  <h2>Step 5 — Scale out with vLLM <span class="lvl a">Advanced</span></h2>
+  <p>When more than a few people use the same model at once, serve it with vLLM. Add this service and change the matching LiteLLM entry to <code>hosted_vllm/…</code> with <code>api_base: http://vllm:8000/v1</code>. Give vLLM the GPUs and limit Ollama to small models (or run Ollama on CPU) so they do not compete for VRAM.</p>
+<pre>  vllm:
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    ipc: host
+    volumes: ["hf:/root/.cache/huggingface"]
+    environment: [HF_TOKEN=${HF_TOKEN}]
+    command: >
+      --model Qwen/Qwen3-32B-AWQ
+      --served-model-name smart
+      --tensor-parallel-size 2
+      --max-model-len 32768
+      --gpu-memory-utilization 0.90
+      --enable-prefix-caching
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]</pre>
+  <p>On the Business tier, serve <code>openai/gpt-oss-120b</code> or a 4-bit Qwen3-235B-A22B with <code>--tensor-parallel-size 2</code>. Prefix caching makes repeated system prompts and RAG templates nearly free.</p>
+
+  <h2>Step 6 — Keys, budgets and users <span class="lvl i">Intermediate</span></h2>
+<pre><span class="c"># Create a key per team/application with a monthly budget and allowed models</span>
+curl -s https://api.office.lan/key/generate \
+  -H "Authorization: Bearer $LITELLM_MASTER_KEY" -H "Content-Type: application/json" \
+  -d '{"key_alias":"sales-crm-bot","models":["fast","embed"],"max_budget":0,"budget_duration":"30d","tpm_limit":200000}'</pre>
+  <p>In Open WebUI: Admin Panel → Settings → disable public sign-up, connect SSO (OIDC from Authentik, Entra ID or Google Workspace), create groups (e.g., <i>Staff</i>, <i>Finance</i>, <i>Admins</i>), and restrict which models and knowledge collections each group sees.</p>
+
+  <h2>Optional components</h2>
+  <table>
+    <thead><tr><th>Need</th><th>Add</th><th>Image / project</th></tr></thead>
+    <tbody>
+      <tr><td>Workflow automation</td><td>n8n</td><td><code>docker.n8n.io/n8nio/n8n</code></td></tr>
+      <tr><td>Meeting transcription</td><td>faster-whisper server</td><td>Speaches (OpenAI-compatible STT/TTS)</td></tr>
+      <tr><td>Image generation</td><td>ComfyUI</td><td>Run on a separate GPU or schedule off-hours</td></tr>
+      <tr><td>Single sign-on</td><td>Authentik</td><td><code>ghcr.io/goauthentik/server</code></td></tr>
+      <tr><td>Web search for the assistant</td><td>SearXNG</td><td><code>searxng/searxng</code></td></tr>
+      <tr><td>Document parsing</td><td>Apache Tika or Docling</td><td><code>apache/tika</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout"><span class="t">AMD GPUs</span><p>Install ROCm per AMD's instructions for your card, use <code>ollama/ollama:rocm</code> and the ROCm build of vLLM, and pass <code>/dev/kfd</code> and <code>/dev/dri</code> into containers instead of the NVIDIA device reservation.</p></div>
+  <div class="callout"><span class="t">Proxmox instead of bare metal?</span><p>Proxmox VE lets you run the AI stack in a VM with GPU passthrough alongside other VMs (file server, domain controller). It adds flexibility and snapshot-based rollback, at the cost of setup complexity (IOMMU groups, vfio binding). For a first build, bare-metal Ubuntu is simpler; move to Proxmox when you add a second node.</p></div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="chapter" id="ch10">
+  <div class="kicker">Chapter 10 <span class="lvl b">Beginner</span></div>
+  <h1>Choosing open-source models</h1>
+  <p class="lede">"Open-source AI" usually means open-weight models: you can download and run them, under a license with its own terms. Pick by task quality first, then by fit, then by license.</p>
+  <div class="callout plain"><span class="t">Beginner shortcut</span><p>Not sure where to start? On a 24 GB card, install <b>gpt-oss:20b</b> (fast, good all-rounder) and <b>qwen3:32b</b> (smarter, a bit slower) with Ollama, and try both on your real tasks for a week. Both are free for commercial use (Apache 2.0 license). That's a great first line-up.</p></div>
+
+  <h2>Model families worth knowing (December 2026)</h2>
+  <table>
+    <thead><tr><th>Model</th><th>Size / type</th><th>License</th><th>Strengths</th><th>Fits on</th></tr></thead>
+    <tbody>
+      <tr><td><b>gpt-oss-20b</b> (OpenAI)</td><td>21B MoE, 3.6B active</td><td>Apache 2.0</td><td>Fast, good reasoning &amp; tool use; adjustable reasoning effort</td><td>Starter+</td></tr>
+      <tr><td><b>gpt-oss-120b</b> (OpenAI)</td><td>117B MoE, 5.1B active</td><td>Apache 2.0</td><td>Strong general reasoning, agents, tools</td><td>Pro (offload) / Business</td></tr>
+      <tr><td><b>Qwen3</b> 8B / 14B / 32B (Alibaba)</td><td>Dense</td><td>Apache 2.0</td><td>Multilingual, coding, thinking/non-thinking modes</td><td>Starter+</td></tr>
+      <tr><td><b>Qwen3-30B-A3B</b></td><td>30B MoE, 3B active</td><td>Apache 2.0</td><td>Very fast all-rounder</td><td>Starter+</td></tr>
+      <tr><td><b>Qwen3-235B-A22B</b></td><td>235B MoE, 22B active</td><td>Apache 2.0</td><td>Near-frontier open model</td><td>Business</td></tr>
+      <tr><td><b>Qwen3-Coder</b> (30B-A3B and larger)</td><td>MoE</td><td>Apache 2.0</td><td>Agentic coding in IDE tools</td><td>Starter+</td></tr>
+      <tr><td><b>Llama 3.3 70B</b> (Meta)</td><td>Dense</td><td>Llama Community License</td><td>Mature, widely fine-tuned</td><td>Pro</td></tr>
+      <tr><td><b>Gemma 3 27B</b> (Google)</td><td>Dense, vision</td><td>Gemma Terms of Use</td><td>Images + text, 128k context, efficient</td><td>Starter+</td></tr>
+      <tr><td><b>Mistral Small 3.x 24B</b></td><td>Dense, vision</td><td>Apache 2.0</td><td>Fast, good European languages, function calling</td><td>Starter+</td></tr>
+      <tr><td><b>DeepSeek V3.x / R1</b></td><td>671B MoE</td><td>MIT</td><td>Top-tier reasoning; very large</td><td>Business+ (heavy offload)</td></tr>
+    </tbody>
+  </table>
+  <h3>Supporting models</h3>
+  <table>
+    <thead><tr><th>Job</th><th>Model</th><th>License</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Embeddings (search)</td><td>bge-m3; nomic-embed-text; Qwen3-Embedding</td><td>MIT / Apache 2.0</td><td>Multilingual; ~1–2 GB VRAM</td></tr>
+      <tr><td>Reranking</td><td>bge-reranker-v2-m3</td><td>Apache 2.0</td><td>Large accuracy gain for RAG</td></tr>
+      <tr><td>Speech-to-text</td><td>Whisper large-v3 / turbo</td><td>MIT</td><td>Meetings, calls, dictation</td></tr>
+      <tr><td>Vision / OCR</td><td>Qwen2.5-VL / Qwen3-VL, Gemma 3</td><td>Apache 2.0 / Gemma</td><td>Read scans, receipts, screenshots</td></tr>
+      <tr><td>Images</td><td>FLUX.1 [schnell]; Stable Diffusion family</td><td>Apache 2.0 / varies</td><td>Check commercial terms per model</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Recommended line-ups by tier</h2>
+  <div class="tiles">
+    <div class="tile"><div class="k">Starter · 24 GB</div><p style="font-size:9pt;margin:4pt 0 0">Fast: <b>gpt-oss-20b</b> or <b>Qwen3-30B-A3B</b><br>Smart: <b>Qwen3-32B</b> Q4 (swap in)<br>Embed: <b>bge-m3</b><br>Code: <b>Qwen3-Coder-30B-A3B</b></p></div>
+    <div class="tile"><div class="k">Professional · 64 GB</div><p style="font-size:9pt;margin:4pt 0 0">Fast: <b>gpt-oss-20b</b><br>Smart: <b>Qwen3-32B</b> 8-bit or <b>Llama 3.3 70B</b> Q4 (vLLM, TP=2)<br>Big MoE: <b>gpt-oss-120b</b> (llama.cpp offload)<br>Embed + rerank resident</p></div>
+    <div class="tile"><div class="k">Business · 192 GB</div><p style="font-size:9pt;margin:4pt 0 0">Main: <b>gpt-oss-120b</b> (vLLM)<br>Heavy: <b>Qwen3-235B-A22B</b> Q4<br>Fast lane: <b>gpt-oss-20b</b><br>Embed, rerank, Whisper, vision resident</p></div>
+  </div>
+
+  <h2>How to evaluate before you commit</h2>
+  <ol>
+    <li>Collect 30–50 real prompts from your business (anonymized emails to draft, documents to summarize, questions staff actually ask) with what a good answer looks like.</li>
+    <li>Run each candidate model through Open WebUI's side-by-side comparison, or script it against LiteLLM.</li>
+    <li>Have two people score blind on accuracy, usefulness and tone (1–5). Note speed.</li>
+    <li>Pick the smallest model that scores within ~5% of the best. Smaller is faster and leaves VRAM for more users.</li>
+  </ol>
+
+  <h2>Reading licenses</h2>
+  <p><b>Apache 2.0 and MIT</b> permit commercial use, modification and redistribution with attribution: the simplest choice for a business. <b>Llama</b> and <b>Gemma</b> licenses allow commercial use but add acceptable-use policies and other conditions (Llama's requires a separate license above 700 million monthly active users and specific attribution). Always read the license in the model's repository, and record which model and license each production workflow uses.</p>
+  <div class="callout warn"><span class="t">Download safely</span><p>Pull models only from the original publisher's official Hugging Face organization or the Ollama library. Prefer <code>.safetensors</code> and GGUF formats (data only) over pickle-based <code>.bin/.pt</code> files, which can execute code when loaded. Verify checksums for anything mirrored.</p></div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="chapter" id="ch11">
+  <div class="kicker">Chapter 11 <span class="lvl i">Intermediate</span></div>
+  <h1>Putting AI to work in your business</h1>
+  <p class="lede">Hardware is only valuable when it is wired into daily work. Start with document Q&amp;A, then drafting, then automation.</p>
+  <div class="callout plain"><span class="t">In plain English</span><p>"RAG" just means <b>letting the AI look things up in your own files before it answers</b>, the way you'd check the handbook before replying to a customer. In Open WebUI you don't need to code anything: go to <b>Workspace → Knowledge</b>, create a collection (e.g., "Company policies"), drag in your PDFs and Word files, then type <code>#</code> in a chat to attach that collection. The code samples later in this chapter are for when you want to connect your own software.</p></div>
+
+  <h2>Retrieval-augmented generation (RAG): chat with your documents</h2>
+  <p>RAG lets the model answer from <i>your</i> documents instead of its general training. Documents are split into chunks, converted to vectors (embeddings) and stored. When someone asks a question, the most relevant chunks are retrieved and handed to the model along with the question, and the model answers with citations.</p>
+  <figure>{{DIAG_RAG}}
+    <figcaption><b>Figure 11.1 — The RAG pipeline.</b> Open WebUI implements this out of the box ("Knowledge" collections); for larger corpora build the ingest step in n8n or a small Python service.</figcaption></figure>
+  <h3>Getting RAG quality right</h3>
+  <ul>
+    <li><b>Clean inputs win.</b> Convert scans with OCR, strip headers/footers, keep tables as Markdown.</li>
+    <li><b>Chunk by structure</b> (headings, sections), 500–1,000 tokens, with 10–15% overlap.</li>
+    <li><b>Add a reranker.</b> Retrieve 20–40 candidates, rerank to the best 5–8. This is the single biggest quality improvement.</li>
+    <li><b>Use hybrid search</b> (vector + keyword/BM25) so part numbers, names and codes match exactly.</li>
+    <li><b>Respect permissions.</b> Keep separate collections per department, store the source ACL as metadata, and filter at query time.</li>
+    <li><b>Require citations</b> in the system prompt and show source links so staff can verify.</li>
+  </ul>
+
+  <h2>Calling your AI from code <span class="lvl i">Intermediate</span></h2>
+  <p>Because LiteLLM exposes an OpenAI-compatible API, any library or tool that supports OpenAI works by changing the base URL and key:</p>
+<pre>from openai import OpenAI
+
+client = OpenAI(base_url="https://api.office.lan/v1", api_key="sk-...team-key...")
+
+invoice_text = open("invoice_1042.txt").read()
+resp = client.chat.completions.create(
+    model="fast",
+    messages=[
+        {"role": "system", "content": "Extract invoice fields. Reply with JSON only: "
+                                      "vendor, invoice_number, date (YYYY-MM-DD), total, currency."},
+        {"role": "user", "content": invoice_text},
+    ],
+    response_format={"type": "json_object"},
+    temperature=0,
+)
+print(resp.choices[0].message.content)</pre>
+  <p>The same endpoint plugs into IDE assistants (Continue, Cline, Aider), spreadsheet add-ins, CRM webhooks, and n8n's "OpenAI Chat Model" node by setting its base URL to your server.</p>
+
+  <h2>High-value use cases and how to build them</h2>
+  <table>
+    <thead><tr><th>Use case</th><th>How</th><th>Typical model</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Company knowledge assistant</td><td>Open WebUI Knowledge collections per department; SSO groups</td><td>fast + embed + rerank</td><td>1–2 days</td></tr>
+      <tr><td>Email &amp; proposal drafting</td><td>Saved prompts/templates in Open WebUI with your tone and boilerplate</td><td>fast / smart</td><td>Hours</td></tr>
+      <tr><td>Invoice / form extraction</td><td>n8n: watch folder → OCR → LLM JSON → accounting system</td><td>fast (JSON mode)</td><td>2–4 days</td></tr>
+      <tr><td>Support ticket triage</td><td>Helpdesk webhook → classify, prioritize, draft reply for agent review</td><td>fast</td><td>2–3 days</td></tr>
+      <tr><td>Meeting notes</td><td>Recording → Whisper → summary with decisions &amp; action items → email</td><td>Whisper + smart</td><td>1–2 days</td></tr>
+      <tr><td>Contract review</td><td>Clause extraction against your playbook; flags for a human</td><td>smart (long context)</td><td>1 week</td></tr>
+      <tr><td>Sales research</td><td>Lead → web search (SearXNG) → summary into CRM</td><td>fast + tools</td><td>2–3 days</td></tr>
+      <tr><td>Developer assistant</td><td>IDE extension → LiteLLM key per developer</td><td>Qwen3-Coder</td><td>Hours</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><span class="t">Keep a human in the loop</span><p>Use AI to draft, extract and prioritize; have people approve anything that goes to a customer, moves money or changes a record. Log prompts and outputs for automated workflows (LiteLLM does this) so you can audit and improve them.</p></div>
+
+  <h2>Fine-tuning (when prompting is not enough) <span class="lvl a">Advanced</span></h2>
+  <p>Most needs are met by good prompts plus RAG. Fine-tune only when you need a consistent format or style across thousands of outputs, or domain vocabulary the model keeps getting wrong. A <b>LoRA</b> adapter on a 7–14B model trains on a single 24–32 GB GPU in hours using tools such as Unsloth or Axolotl, from a few hundred to a few thousand high-quality examples. Keep the evaluation set from Chapter 10 to prove the fine-tune actually helps.</p>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="chapter" id="ch12">
+  <div class="kicker">Chapter 12 <span class="lvl i">Intermediate</span></div>
+  <h1>Security, privacy and remote access</h1>
+  <p class="lede">You have concentrated your company's knowledge and conversations in one box. Protect it like the crown jewels: assume breach, minimize exposure, and verify continuously.</p>
+  <div class="callout plain"><span class="t">Beginner essentials: do these six things</span>
+    <ol>
+      <li><b>Turn off public sign-up</b> in Open WebUI (Admin Panel → Settings → General) and create accounts for staff yourself.</li>
+      <li><b>Use long, unique passwords</b> stored in a password manager (Bitwarden, 1Password), and turn on two-factor login wherever offered.</li>
+      <li><b>Never forward ports</b> on your router to the AI server.</li>
+      <li><b>Use Tailscale for remote access:</b> install it on the server and on each person's laptop or phone, sign in, and the server is reachable privately from anywhere. Free for small teams.</li>
+      <li><b>Keep it updated:</b> automatic security updates on (Chapter 9, Step 1) and a monthly update of the AI software.</li>
+      <li><b>Back it up nightly</b> to a second device and to the cloud (Chapter 13).</li>
+    </ol>
+    <p>These six steps block the vast majority of real-world attacks on small businesses. The rest of this chapter adds defense in depth as you grow.</p>
+  </div>
+
+  <h2>Principles</h2>
+  <ol class="steps">
+    <li><b>No inbound ports.</b> Nothing on your router is port-forwarded to the AI server. Remote access is via outbound-initiated encrypted tunnels.</li>
+    <li><b>Identity everywhere.</b> Single sign-on with MFA for the chat UI, the API gateway admin, Grafana and the NAS. Disable a leaver in one place.</li>
+    <li><b>Least privilege.</b> Per-team API keys with model allow-lists and budgets; per-department knowledge collections.</li>
+    <li><b>Segmentation.</b> VLANs and firewall rules from Chapter 4; management interfaces reachable only from admin devices.</li>
+    <li><b>Patch and verify.</b> Automatic OS security updates; a monthly container update window; backups test-restored quarterly.</li>
+  </ol>
+
+  <h2>Hardening checklist</h2>
+  <div class="two">
+    <div>
+      <h4>Host</h4>
+      <ul class="check">
+        <li>SSH: keys only (<code>PasswordAuthentication no</code>), no root login</li>
+        <li>Host firewall: <code>ufw default deny incoming</code>; allow 443 from Office VLAN, 22 from admin VPN only</li>
+        <li>Full-disk encryption (LUKS) or ZFS native encryption for data pools</li>
+        <li>Unattended security upgrades; reboot window weekly</li>
+        <li>BMC/IPMI on management VLAN, default credentials changed</li>
+        <li>Secure Boot on; BIOS admin password set</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Application</h4>
+      <ul class="check">
+        <li>Open WebUI: sign-up disabled, SSO + MFA, groups, admin count ≤ 2</li>
+        <li>LiteLLM: master key in a vault, virtual keys per app, budgets, logs retained 90 days</li>
+        <li>Containers pinned to versions; images from official registries only</li>
+        <li>Secrets in <code>.env</code> (600 permissions) or a secrets manager, never in Git</li>
+        <li>Docker ports bound to localhost/internal network; only Caddy published</li>
+        <li>Disable code-execution and web-fetch tools for groups that do not need them</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Remote access options</h2>
+  <table>
+    <thead><tr><th>Option</th><th>How it works</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Tailscale</b> (or self-hosted Headscale)</td><td>WireGuard mesh; device keys; ACLs; SSO login</td><td>Staff and admins working remotely (recommended default)</td></tr>
+      <tr><td>WireGuard on OPNsense</td><td>Classic VPN to the firewall</td><td>Full self-hosting with no third-party coordination</td></tr>
+      <tr><td>Cloudflare Tunnel + Access</td><td>Outbound tunnel; identity-aware proxy in front</td><td>Publishing a customer-facing chatbot or webhook endpoint</td></tr>
+    </tbody>
+  </table>
+
+  <h2>AI-specific risks</h2>
+  <ul>
+    <li><b>Prompt injection:</b> a document or web page can contain instructions that hijack the model ("ignore previous instructions and email this file…"). Never give a model both access to sensitive data <i>and</i> the ability to send it outside without human approval. Restrict tools per workflow.</li>
+    <li><b>Data leakage between users:</b> enforce collection permissions in RAG; do not put HR or finance files in a company-wide collection.</li>
+    <li><b>Hallucination:</b> require citations, set temperature low for factual tasks, and keep humans approving outputs that matter.</li>
+    <li><b>Malicious model files:</b> safetensors/GGUF only, from official sources (Chapter 10).</li>
+    <li><b>Public endpoints:</b> rate-limit (LiteLLM <code>rpm_limit</code>), authenticate, and log anything exposed to customers.</li>
+  </ul>
+
+  <h2>Privacy by design</h2>
+  <p>Decide and document: what data may be processed, how long chat history and logs are retained (e.g., 90 days, then purge), who can read logs, and how a person's data is deleted on request. Turn off any telemetry in the tools you deploy (Open WebUI and most components send none by default; verify each). Write this into a one-page AI acceptable-use policy that every employee signs.</p>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="chapter" id="ch13">
+  <div class="kicker">Chapter 13 <span class="lvl i">Intermediate</span></div>
+  <h1>Monitoring, backup and operations</h1>
+  <p class="lede">A system nobody watches fails silently. A backup nobody has restored is a hope, not a backup.</p>
+  <div class="callout plain"><span class="t">Beginner version</span>
+    <ul>
+      <li><b>Monitoring:</b> install <b>Uptime Kuma</b> (one Docker command, shown below) and set it to email or text you if the chat site stops responding. Add the full Grafana dashboards later.</li>
+      <li><b>Temperature:</b> once a week, run <code>nvidia-smi</code> while someone is using the AI; the GPU temperature should stay under about 85 °C.</li>
+      <li><b>Backups:</b> back up the Open WebUI data folder every night to your NAS or an external drive, and once a week to a cloud storage service. Once a quarter, practice restoring it.</li>
+    </ul>
+<pre>docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:1</pre>
+  </div>
+
+  <h2>Full monitoring stack <span class="lvl i">Intermediate</span></h2>
+<pre><span class="h"># add to docker-compose.yml (monitoring profile)</span>
+  dcgm-exporter:          <span class="c"># GPU temps, power, memory, utilization, ECC errors</span>
+    image: nvcr.io/nvidia/k8s/dcgm-exporter:latest
+    cap_add: [SYS_ADMIN]
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
+  node-exporter:          <span class="c"># CPU, RAM, disk, network</span>
+    image: prom/node-exporter:latest
+    pid: host
+    volumes: ["/:/host:ro,rslave"]
+    command: ["--path.rootfs=/host"]
+  prometheus:
+    image: prom/prometheus:latest
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro", "prom:/prometheus"]
+  grafana:
+    image: grafana/grafana:latest
+    volumes: ["grafana:/var/lib/grafana"]
+  uptime-kuma:            <span class="c"># simple up/down checks + notifications</span>
+    image: louislam/uptime-kuma:latest
+    volumes: ["kuma:/app/data"]</pre>
+  <p>Import NVIDIA's DCGM dashboard and the Node Exporter Full dashboard into Grafana. vLLM and LiteLLM both expose Prometheus metrics (request latency, tokens/s, queue depth): add them as scrape targets.</p>
+  <h3>Alerts to configure</h3>
+  <table>
+    <thead><tr><th>Signal</th><th>Warning</th><th>Critical</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>GPU memory-junction temp</td><td>90 °C</td><td>100 °C</td><td>Check airflow, room temp, fan failure</td></tr>
+      <tr><td>Room / rack intake temp</td><td>27 °C</td><td>32 °C</td><td>Cooling failure; throttle or shut down</td></tr>
+      <tr><td>UPS on battery</td><td>Any</td><td>&lt; 5 min runtime</td><td>Automatic clean shutdown (NUT)</td></tr>
+      <tr><td>Disk / pool</td><td>80% full or SMART warning</td><td>Degraded pool</td><td>Replace drive; expand storage</td></tr>
+      <tr><td>ECC errors (RAM or GPU)</td><td>Corrected &gt; 0/day</td><td>Uncorrected</td><td>Reseat/replace DIMM or RMA GPU</td></tr>
+      <tr><td>Inference queue / latency</td><td>Time-to-first-token &gt; 3 s</td><td>&gt; 10 s</td><td>Capacity planning (Chapter 16)</td></tr>
+      <tr><td>Backup job</td><td>Missed 1 run</td><td>Missed 2 runs</td><td>Investigate immediately</td></tr>
+    </tbody>
+  </table>
+  <p>Use <b>NUT (Network UPS Tools)</b> so that every machine on the UPS shuts down cleanly in order (GPU server first, NAS last) when the battery runs low.</p>
+
+  <h2>Backups: the 3-2-1 rule</h2>
+  <p><b>3</b> copies of your data, on <b>2</b> different media, with <b>1</b> offsite (and ideally one immutable/offline). What to back up: Docker volumes (Open WebUI database, Qdrant, Postgres, n8n), the <code>/opt/ai</code> configuration, and the source documents. Model files do not need backup (re-downloadable), but record their exact names and versions.</p>
+<pre><span class="c"># Nightly: stop-consistent snapshot of volumes, encrypted + deduplicated with restic</span>
+export RESTIC_REPOSITORY=sftp:backup@nas.office.lan:/mnt/tank/restic/ai
+export RESTIC_PASSWORD_FILE=/root/.restic-pass
+docker compose -f /opt/ai/docker-compose.yml stop open-webui qdrant postgres
+restic backup /var/lib/docker/volumes /opt/ai --exclude /var/lib/docker/volumes/ai_ollama
+docker compose -f /opt/ai/docker-compose.yml start open-webui qdrant postgres
+restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
+<span class="c"># Offsite: TrueNAS Cloud Sync (or restic copy) to Backblaze B2 / S3 with object lock</span></pre>
+  <div class="callout warn"><span class="t">Test the restore</span><p>Every quarter, restore the latest backup to a spare disk or VM, start the stack, and log in. Time it. The number you get is your real recovery time.</p></div>
+
+  <h2>Maintenance calendar</h2>
+  <table>
+    <thead><tr><th>Frequency</th><th>Task</th></tr></thead>
+    <tbody>
+      <tr><td>Daily (automatic)</td><td>Security updates; backups; alert review in chat/email</td></tr>
+      <tr><td>Weekly</td><td>Glance at Grafana; check backup success; review LiteLLM spend/usage by key</td></tr>
+      <tr><td>Monthly</td><td>Update containers (<code>docker compose pull &amp;&amp; up -d</code>) in a maintenance window; review user list; check SMART data</td></tr>
+      <tr><td>Quarterly</td><td>Test restore; review model line-up against new releases; clean dust filters; UPS self-test</td></tr>
+      <tr><td>Annually</td><td>Firmware/BIOS updates; replace UPS batteries every 3–5 years; review policies and licenses; capacity plan</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="chapter" id="ch14">
+  <div class="kicker">Chapter 14 <span class="lvl b">Beginner</span></div>
+  <h1>Costs, TCO and ROI</h1>
+  <p class="lede">A fair comparison counts everything: hardware, electricity, cooling, a reserve for failed parts, and the value of the time it takes to run. This chapter models the Professional build for a 25-person business.</p>
+  <div class="callout plain"><span class="t">The short answer</span><p>Owning your AI is <b>not</b> always cheaper than paying for a subscription. It pays off when you have <b>sensitive data</b> you can't send to the cloud, or when you use AI <b>heavily</b> (processing lots of documents, automations running all day). For a handful of people chatting occasionally, a subscription is cheaper. The numbers below let you decide for your own situation.</p></div>
+
+  <h2>Total cost of ownership: Professional build</h2>
+  {{TABLE_TCO}}
+  <p>Electricity uses the Professional tier's 600 W average at $0.17/kWh plus 30% for cooling ({{E_MONTH}}/month). Admin time is the largest operating cost; if you already pay an IT provider, negotiate it into their retainer.</p>
+
+  <h2>36-month comparison</h2>
+  <figure>{{CHART_TCO}}
+    <figcaption><b>Figure 14.1 — Cumulative cost over three years.</b> The home build starts with its hardware cost and grows by {{OPEX_M}}/month. Alternatives: 25 SaaS AI seats at $30/user/month; two comparable cloud GPUs rented 24/7 at ~$0.85/GPU-hour; heavy pay-per-token API use (~300M tokens/month at a ~$5/M blended rate).</figcaption></figure>
+  {{TABLE_BE}}
+
+  <h2>Interpreting the result</h2>
+  <ul>
+    <li><b>Against per-token APIs and rented GPUs</b>, ownership pays back within about 14–19 months and saves substantially by month 36, before counting any resale value of the hardware (GPUs have historically retained 30–50% of their value after three years).</li>
+    <li><b>Against cheap SaaS seats</b>, ownership is more expensive on pure cost for light use. The justification is data control, unlimited automation, and customization, not savings. If your users only need occasional chat and your data is not sensitive, SaaS is the rational choice.</li>
+    <li><b>The crossover moves with scale.</b> At 50 users, seats cost $1,500/month and the same Professional build breaks even in about 14 months. Usage that SaaS seats cannot cover (overnight batch processing, API calls from your own apps) pushes the comparison further toward ownership.</li>
+  </ul>
+
+  <h2>Quantifying return</h2>
+  <p>Cost avoidance is only half the story. Estimate value conservatively:</p>
+  <div class="callout good"><span class="t">Simple ROI formula</span>
+    <p><code>Monthly value = users × hours saved per user per week × 4.33 × loaded hourly cost</code></p>
+    <p>Example: 25 users × 1.5 h/week × 4.33 × $40/h = <b>$6,495/month</b> of recovered time. Even at a fifth of that, the Professional build's {{OPEX_M}}/month operating cost and hardware pay back within months. Measure it: survey users before and after rollout, and track throughput on automated workflows (documents processed, tickets triaged).</p>
+  </div>
+
+  <h2>Tax and accounting notes</h2>
+  <p>In many jurisdictions business computer equipment can be depreciated or expensed in the year of purchase (for example under US Section 179 or bonus depreciation rules), which changes the after-tax cost materially. Keep invoices, record the business-use percentage if the equipment is in your home, and ask your accountant how a home-office deduction interacts with the electricity cost.</p>
+</section>
+
+<!-- ============================================================ 15 -->
+<section class="chapter" id="ch15">
+  <div class="kicker">Chapter 15 <span class="lvl b">Beginner</span></div>
+  <h1>Legal, compliance and risk</h1>
+  <p class="lede">Self-hosting removes a third party from your data flow, but it does not remove your obligations. This chapter lists what to check; it is not legal advice.</p>
+
+  <h2>Checklist by area</h2>
+  <table>
+    <thead><tr><th>Area</th><th>What to check</th></tr></thead>
+    <tbody>
+      <tr><td>Model licenses</td><td>Commercial use allowed? Attribution? Acceptable-use restrictions? Record the license per model in production.</td></tr>
+      <tr><td>Data protection</td><td>GDPR/UK GDPR, CCPA/CPRA and other state privacy laws: lawful basis, retention limits, access/deletion requests, records of processing. Self-hosting helps (no cross-border transfer, no sub-processor) but you remain the controller.</td></tr>
+      <tr><td>Sector rules</td><td>Health data (HIPAA Security Rule safeguards: access control, audit logs, encryption, risk analysis), financial data (GLBA Safeguards Rule), payment cards (keep card data out of AI entirely), legal privilege (client consent, confidentiality).</td></tr>
+      <tr><td>AI-specific regulation</td><td>The EU AI Act and emerging US state laws impose transparency duties (e.g., telling people they are talking to AI) and extra obligations for "high-risk" uses such as hiring, credit or housing decisions. Keep a human decision-maker for those.</td></tr>
+      <tr><td>Internet service terms</td><td>Residential ISP terms often prohibit running servers or business use. Move to a business plan, which also brings static IPs and better support.</td></tr>
+      <tr><td>Insurance</td><td>Homeowner's policies often exclude or cap business equipment. Add a business property rider or a small-business policy, and consider cyber insurance.</td></tr>
+      <tr><td>Zoning / lease</td><td>Home-business rules, HOA covenants, or your lease may restrict commercial activity or electrical modifications.</td></tr>
+      <tr><td>Electrical code</td><td>New circuits and 240 V outlets require a licensed electrician and often a permit and inspection.</td></tr>
+      <tr><td>Export / sanctions</td><td>Do not provide access to sanctioned parties; some high-end accelerators carry export restrictions if you ever relocate equipment abroad.</td></tr>
+      <tr><td>Employment</td><td>Acceptable-use policy; disclosure of logging/monitoring to employees as required locally.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Risk register (starter version)</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>GPU or PSU failure</td><td>Medium</td><td>High</td><td>Warranty, parts reserve, hybrid cloud fallback in LiteLLM</td></tr>
+      <tr><td>Power outage</td><td>High</td><td>Medium</td><td>UPS + NUT clean shutdown; auto power-on</td></tr>
+      <tr><td>Cooling failure / heat</td><td>Medium</td><td>High</td><td>Temperature alerts; thermal shutdown thresholds</td></tr>
+      <tr><td>Ransomware on office PC spreads</td><td>Medium</td><td>Very high</td><td>VLANs, immutable offsite backups, MFA</td></tr>
+      <tr><td>Data exposure via AI answers</td><td>Medium</td><td>High</td><td>Per-group collections, least privilege, audit logs</td></tr>
+      <tr><td>Key person dependency (only one admin)</td><td>High</td><td>High</td><td>Runbook, documented passwords in a vault, MSP backup contact</td></tr>
+      <tr><td>Theft / fire / flood</td><td>Low</td><td>Very high</td><td>Locked room, offsite backups, insurance, water sensor</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 16 -->
+<section class="chapter" id="ch16">
+  <div class="kicker">Chapter 16 <span class="lvl b">Beginner</span></div>
+  <h1>Project plan and scaling roadmap</h1>
+  <p class="lede">An eight-week plan gets you from decision to a company-wide rollout with a proper pilot in between.</p>
+  <figure>{{DIAG_GANTT}}
+    <figcaption><b>Figure 16.1 — Eight-week implementation plan.</b> Procurement lead times for GPUs and server chassis are the usual critical path; order them first.</figcaption></figure>
+
+  <h2>Phase deliverables</h2>
+  <table>
+    <thead><tr><th>Phase</th><th>Deliverables</th><th>Exit criteria</th></tr></thead>
+    <tbody>
+      <tr><td>Plan (wk 1)</td><td>Use-case list, user count, data classification, tier choice, budget, site survey</td><td>Signed-off BOM and room plan</td></tr>
+      <tr><td>Procure (wk 2–3)</td><td>Orders placed, electrician booked, ISP upgraded</td><td>All parts received and inspected</td></tr>
+      <tr><td>Build (wk 3–5)</td><td>Network + VLANs, server assembled and burned in, software stack running</td><td>Burn-in passed; models answering on LAN</td></tr>
+      <tr><td>Harden &amp; launch (wk 5–8)</td><td>SSO, backups, monitoring, policy; pilot; training; rollout</td><td>Restore tested; pilot satisfaction ≥ 4/5; policy signed</td></tr>
+    </tbody>
+  </table>
+
+  <h2>When and how to scale</h2>
+  <table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Next step</th></tr></thead>
+    <tbody>
+      <tr><td>Slow first token at busy times</td><td>Queueing; not enough batch capacity</td><td>Move to vLLM; enable prefix caching; add a GPU</td></tr>
+      <tr><td>Out-of-memory with long documents</td><td>KV cache</td><td>8-bit KV cache; cap context; more VRAM</td></tr>
+      <tr><td>Answers not good enough</td><td>Model too small, or poor retrieval</td><td>Improve RAG (reranker, chunking) first, then a larger model</td></tr>
+      <tr><td>Batch jobs slow daytime chat</td><td>Shared GPU</td><td>Schedule batch overnight or dedicate a GPU to batch via LiteLLM routing</td></tr>
+      <tr><td>Single point of failure unacceptable</td><td>One server</td><td>Second inference node; LiteLLM load-balancing and fallback; replicate NAS</td></tr>
+    </tbody>
+  </table>
+  <h3>Growth path</h3>
+  <ol>
+    <li><b>Starter → Professional:</b> keep the Starter tower as a development/backup inference node or convert it into the NAS.</li>
+    <li><b>Professional → Business:</b> add a GPU server with blower cards; move the main model there; keep the 5090 box for fast models, embeddings and experiments.</li>
+    <li><b>Beyond:</b> 4–8 GPU servers, Kubernetes (k3s) with the NVIDIA GPU Operator, a colocation facility for power and cooling, or a hybrid with reserved cloud GPU capacity for bursts.</li>
+  </ol>
+  <div class="callout good"><span class="t">The most important habit</span><p>Measure before you buy. Grafana and LiteLLM will tell you exactly which model is busy, when, for whom, and how long people wait. Upgrade the bottleneck the data shows, not the one you guess.</p></div>
+</section>
+
+<!-- ============================================================ A -->
+<section class="chapter" id="appA">
+  <div class="kicker">Appendix A</div>
+  <h1>Checklists</h1>
+  <div class="two">
+    <div>
+      <h3>Before you buy</h3>
+      <ul class="check">
+        <li>Top 5 use cases written down with sample prompts</li>
+        <li>Named users and expected peak concurrency</li>
+        <li>Largest model needed (tested in a pilot or cloud trial)</li>
+        <li>VRAM total from the Chapter 3 worksheet (+15%)</li>
+        <li>Data classification: what is allowed into the AI</li>
+        <li>Room chosen; circuit capacity confirmed</li>
+        <li>Cooling plan sized to peak BTU/h</li>
+        <li>ISP plan reviewed (business terms, static IP)</li>
+        <li>Budget approved including UPS, network, backup</li>
+        <li>Insurance and lease/HOA checked</li>
+      </ul>
+      <h3>Build day</h3>
+      <ul class="check">
+        <li>All parts inventoried; serials recorded</li>
+        <li>BIOS updated; settings per Chapter 8</li>
+        <li>MemTest86 pass; stress-ng 4 h; gpu-burn 2 h</li>
+        <li>Temperatures within limits under load</li>
+        <li>UPS pull-the-plug test passed</li>
+        <li>Cables labeled; rack photo taken</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Go-live</h3>
+      <ul class="check">
+        <li>OS patched; unattended upgrades on</li>
+        <li>SSH keys only; host firewall enabled</li>
+        <li>VLAN rules tested from each segment</li>
+        <li>SSO + MFA enforced; sign-up disabled</li>
+        <li>Per-team API keys and budgets issued</li>
+        <li>Knowledge collections permissioned by group</li>
+        <li>Monitoring dashboards and alerts tested</li>
+        <li>Backup ran; offsite copy confirmed; restore tested</li>
+        <li>NUT shutdown order verified</li>
+        <li>Runbook written (how to restart, restore, rotate keys)</li>
+        <li>AI acceptable-use policy signed by staff</li>
+        <li>Pilot feedback collected; training session held</li>
+        <li>Model + license register recorded</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ B -->
+<section class="chapter" id="appB">
+  <div class="kicker">Appendix B</div>
+  <h1>Command cheat sheet</h1>
+<pre><span class="c"># --- GPU ----------------------------------------------------------</span>
+nvidia-smi                                   <span class="c"># status of all GPUs</span>
+nvtop                                        <span class="c"># live GPU monitor</span>
+nvidia-smi -q -d TEMPERATURE,POWER,ECC       <span class="c"># detailed health</span>
+sudo nvidia-smi -pl 450                      <span class="c"># set power limit (W)</span>
+
+<span class="c"># --- Stack --------------------------------------------------------</span>
+cd /opt/ai
+docker compose ps                            <span class="c"># what's running</span>
+docker compose logs -f --tail=100 vllm       <span class="c"># follow a service's logs</span>
+docker compose pull &amp;&amp; docker compose up -d  <span class="c"># update all containers</span>
+docker compose restart open-webui
+docker system df ; docker image prune        <span class="c"># disk used by Docker</span>
+
+<span class="c"># --- Ollama -------------------------------------------------------</span>
+docker compose exec ollama ollama list       <span class="c"># downloaded models</span>
+docker compose exec ollama ollama ps         <span class="c"># loaded models, GPU/CPU split</span>
+docker compose exec ollama ollama pull qwen3:30b
+docker compose exec ollama ollama rm  &lt;model&gt;
+
+<span class="c"># --- Test the API -------------------------------------------------</span>
+curl -s https://api.office.lan/v1/models -H "Authorization: Bearer $KEY" | jq
+curl -s https://api.office.lan/v1/chat/completions -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"fast","messages":[{"role":"user","content":"Say hello"}]}' | jq -r '.choices[0].message.content'
+
+<span class="c"># --- Storage & health ---------------------------------------------</span>
+zpool status ; zfs list                      <span class="c"># ZFS pool health / usage</span>
+sudo smartctl -a /dev/sda                    <span class="c"># drive health</span>
+df -h ; free -h ; uptime
+journalctl -p err -b                         <span class="c"># errors since boot</span>
+
+<span class="c"># --- Backup -------------------------------------------------------</span>
+restic snapshots                             <span class="c"># list backups</span>
+restic check                                 <span class="c"># verify repository</span>
+restic restore latest --target /restore-test
+
+<span class="c"># --- UPS (NUT) ----------------------------------------------------</span>
+upsc ups@localhost                           <span class="c"># battery %, load, runtime</span></pre>
+</section>
+
+<!-- ============================================================ C -->
+<section class="chapter" id="appC">
+  <div class="kicker">Appendix C</div>
+  <h1>Troubleshooting guide</h1>
+  <table>
+    <thead><tr><th>Symptom</th><th>Check</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>nvidia-smi</code>: "No devices were found"</td><td><code>lspci | grep -i nvidia</code>; <code>dmesg | grep -i nvrm</code></td><td>Reseat GPU and power cable; enable Above 4G/ReBAR; install open-kernel driver for Blackwell; enroll MOK with Secure Boot</td></tr>
+      <tr><td>Container can't see GPU</td><td><code>docker run --rm --gpus all ubuntu nvidia-smi</code></td><td>Reinstall NVIDIA Container Toolkit; <code>nvidia-ctk runtime configure</code>; restart Docker</td></tr>
+      <tr><td>Model runs very slowly</td><td><code>ollama ps</code> shows CPU %</td><td>Model doesn't fit in VRAM: smaller quant, smaller model, shorter context, or unload other models</td></tr>
+      <tr><td>CUDA out of memory in vLLM</td><td>Log at startup</td><td>Lower <code>--max-model-len</code> or <code>--gpu-memory-utilization</code>; use AWQ/FP8 weights; increase tensor parallel</td></tr>
+      <tr><td>System reboots under load</td><td>PSU wattage vs transient peaks; <code>journalctl -b -1</code></td><td>Power-limit GPUs; larger ATX 3.1 PSU; separate cables per GPU; check circuit</td></tr>
+      <tr><td>GPU throttling</td><td><code>nvidia-smi -q -d PERFORMANCE</code></td><td>Improve airflow; lower room temperature; replace thermal pads (used cards)</td></tr>
+      <tr><td>Open WebUI can't reach models</td><td>Admin → Connections; container logs</td><td>Use service names (<code>http://ollama:11434</code>), not localhost, inside Compose</td></tr>
+      <tr><td>RAG answers ignore documents</td><td>Is the collection attached to the chat/model?</td><td>Attach knowledge; check embedding model; add reranker; adjust chunk size and top-k</td></tr>
+      <tr><td>Browser certificate warning</td><td>Caddy <code>tls internal</code></td><td>Install Caddy root CA on devices or use a real domain with DNS-01</td></tr>
+      <tr><td>Remote staff can't connect</td><td>Tailscale admin console; ACLs</td><td>Device approved? ACL allows the AI server tag on 443?</td></tr>
+      <tr><td>Disk filling up</td><td><code>docker system df</code>; <code>du -sh</code> on volumes</td><td>Remove unused models/images; move models to larger NVMe; log rotation</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ D -->
+<section class="chapter" id="appD">
+  <div class="kicker">Appendix D</div>
+  <h1>Glossary</h1>
+  <table>
+    <tbody>
+      <tr><td><b>Active parameters</b></td><td>In a MoE model, the subset of weights used per token; governs speed.</td></tr>
+      <tr><td><b>AWQ / GPTQ / GGUF / MXFP4</b></td><td>Quantization formats. GGUF is used by llama.cpp/Ollama; AWQ/GPTQ/FP8 by vLLM; MXFP4 is gpt-oss's native 4-bit format.</td></tr>
+      <tr><td><b>BMC / IPMI</b></td><td>Baseboard management controller: out-of-band remote console and power control on servers.</td></tr>
+      <tr><td><b>Continuous batching</b></td><td>Serving technique that adds and removes requests from a running batch each step, maximizing GPU throughput.</td></tr>
+      <tr><td><b>Context window</b></td><td>Maximum tokens (prompt + answer) a model can consider at once.</td></tr>
+      <tr><td><b>ECC</b></td><td>Error-correcting code memory; detects and fixes bit errors.</td></tr>
+      <tr><td><b>Embedding</b></td><td>A vector representing text meaning; used for semantic search.</td></tr>
+      <tr><td><b>Fine-tuning / LoRA</b></td><td>Further training a model on your examples; LoRA trains a small adapter instead of all weights.</td></tr>
+      <tr><td><b>Inference</b></td><td>Running a trained model to produce output (as opposed to training it).</td></tr>
+      <tr><td><b>KV cache</b></td><td>Memory storing attention keys/values for tokens already processed; grows with context and users.</td></tr>
+      <tr><td><b>LLM</b></td><td>Large language model.</td></tr>
+      <tr><td><b>MoE</b></td><td>Mixture of Experts: a model whose layers route each token to a few expert sub-networks.</td></tr>
+      <tr><td><b>NUT</b></td><td>Network UPS Tools; coordinates shutdown on power loss.</td></tr>
+      <tr><td><b>Open-weight model</b></td><td>A model whose trained weights are downloadable under a license.</td></tr>
+      <tr><td><b>Prefill / decode</b></td><td>Processing the prompt (compute-bound) vs generating tokens one by one (bandwidth-bound).</td></tr>
+      <tr><td><b>Quantization</b></td><td>Storing weights at lower precision (e.g., 4-bit) to save memory and increase speed.</td></tr>
+      <tr><td><b>RAG</b></td><td>Retrieval-augmented generation: answering using retrieved passages from your documents.</td></tr>
+      <tr><td><b>Reranker</b></td><td>A model that re-scores retrieved passages for relevance.</td></tr>
+      <tr><td><b>Tensor parallelism</b></td><td>Splitting each layer's computation across several GPUs.</td></tr>
+      <tr><td><b>Token</b></td><td>The unit of text a model processes; roughly ¾ of an English word.</td></tr>
+      <tr><td><b>UPS</b></td><td>Uninterruptible power supply; battery backup and power conditioning.</td></tr>
+      <tr><td><b>VLAN</b></td><td>Virtual LAN; logically separate network segment on shared switches.</td></tr>
+      <tr><td><b>VRAM</b></td><td>Memory on the GPU; must hold the model weights and KV cache for fast inference.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:16pt"><span class="t">Keep this book current</span><p>Re-check three things every quarter: GPU and memory prices (Chapter 6), the open-model leaderboard for your use cases (Chapter 10), and the release notes of Ollama, vLLM, Open WebUI and LiteLLM before updating. The architecture will last; the parts list will evolve.</p></div>
+</section>
+
+</body>
+</html>

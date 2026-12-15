@@ -16,3 +16,6 @@ __pycache__/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+# Never commit PDF files
+*.pdf
