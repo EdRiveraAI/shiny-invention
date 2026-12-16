@@ -70,11 +70,12 @@ dl.terms dt { font-weight: 800; margin-top: 6pt; } dl.terms dd { margin: 0 0 2pt
 /* cover */
 .cover { height: 9.4in; display: flex; flex-direction: column; justify-content: space-between; padding: 0.2in 0 0;
   break-after: page; }
-.cover .band { background: linear-gradient(135deg, #0b1f3a 0%, #123a6b 55%, #0f6b62 100%); color: #fff; border-radius: 14px; padding: 46pt 38pt 40pt; position: relative; overflow: hidden; }
-.cover .band svg.bg { position: absolute; right: -30pt; bottom: -30pt; opacity: .22; }
-.cover .eyebrow { font-weight: 800; letter-spacing: .25em; font-size: 9pt; color: #7ee2b8; text-transform: uppercase; }
-.cover h1 { color: #fff; font-size: 40pt; line-height: 1.04; margin: 14pt 0 12pt; letter-spacing: -0.03em; }
-.cover .sub { font-size: 14pt; color: #cfe0f5; max-width: 5in; line-height: 1.4; }
+.cover .band { background: #ffffff; color: var(--ink); border: 1.5px solid #c9d6e6; border-radius: 14px; padding: 52pt 38pt 40pt; position: relative; overflow: hidden; }
+.cover .band::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12pt; background: linear-gradient(90deg, #1d5fb8 0%, #1d5fb8 40%, #00a37f 40%, #00a37f 70%, #f2a600 70%, #f2a600 85%, #f47230 85%); }
+.cover .band svg.bg { position: absolute; right: 18pt; bottom: 26pt; opacity: 1; }
+.cover .eyebrow { font-weight: 800; letter-spacing: .16em; font-size: 8.5pt; color: #1d5fb8; text-transform: uppercase; }
+.cover h1 { color: #0d1b2e; font-size: 40pt; line-height: 1.04; margin: 14pt 0 12pt; letter-spacing: -0.03em; }
+.cover .sub { font-size: 14pt; color: #3d4652; max-width: 3.9in; line-height: 1.4; }
 .cover .meta { display: flex; justify-content: space-between; font-size: 9.5pt; color: var(--ink2); border-top: 2px solid #0d1b2e; padding-top: 10pt; }
 .cover .inside { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 22pt 0; }
 .cover .inside div { border-top: 3px solid var(--accent); padding-top: 6pt; font-size: 9pt; color: var(--ink2); }
@@ -95,18 +96,22 @@ dl.terms dt { font-weight: 800; margin-top: 6pt; } dl.terms dd { margin: 0 0 2pt
 <!-- ============================================================ COVER -->
 <section class="cover">
   <div class="band">
-    <svg class="bg" width="360" height="360" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
-      <g fill="none" stroke="#7ee2b8" stroke-width="2">
-        <rect x="40" y="40" width="280" height="56" rx="8"/><rect x="40" y="110" width="280" height="56" rx="8"/>
-        <rect x="40" y="180" width="280" height="56" rx="8"/><rect x="40" y="250" width="280" height="56" rx="8"/>
-        <circle cx="290" cy="68" r="7"/><circle cx="290" cy="138" r="7"/><circle cx="290" cy="208" r="7"/><circle cx="290" cy="278" r="7"/>
-        <path d="M70 68h120M70 138h150M70 208h90M70 278h170"/>
+    <svg class="bg" width="170" height="230" viewBox="0 0 170 230" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="5" width="160" height="220" rx="10" fill="none" stroke="#0d1b2e" stroke-width="2"/>
+      <g fill="none" stroke-width="2">
+        <rect x="20" y="22" width="130" height="34" rx="5" stroke="#1d5fb8"/>
+        <rect x="20" y="66" width="130" height="34" rx="5" stroke="#00a37f"/>
+        <rect x="20" y="110" width="130" height="34" rx="5" stroke="#1d5fb8"/>
+        <rect x="20" y="154" width="130" height="50" rx="5" stroke="#f2a600"/>
+        <path d="M34 39h60M34 83h80M34 127h50M34 172h70M34 186h50" stroke="#9aa7b5"/>
       </g>
+      <circle cx="132" cy="39" r="5" fill="#00a37f"/><circle cx="132" cy="83" r="5" fill="#00a37f"/>
+      <circle cx="132" cy="127" r="5" fill="#1d5fb8"/><circle cx="132" cy="179" r="5" fill="#f47230"/>
     </svg>
     <div class="eyebrow">A practical engineering reference · December 2026 edition</div>
     <h1>The Home AI<br>Data Center<br>Blueprint</h1>
     <div class="sub">How to design, build, secure and operate a private data center that runs open-source AI for your business, from your home or small office.</div>
-    <div style="margin-top:16pt;display:inline-block;background:rgba(126,226,184,.18);border:1px solid #7ee2b8;color:#dff7ee;border-radius:20px;padding:4pt 12pt;font-size:9.5pt;font-weight:700">Written for beginners · plain-English explanations · step-by-step</div>
+    <div style="margin-top:16pt;display:inline-block;background:#e9f8f3;border:1px solid #00a37f;color:#06664f;border-radius:20px;padding:4pt 12pt;font-size:9.5pt;font-weight:700">Written for beginners · plain-English explanations · step-by-step</div>
   </div>
   <div class="inside">
     <div><b>3 reference builds</b>Starter {{T_STARTER}} · Professional {{T_PRO}} · Business {{T_BIZ}}</div>
